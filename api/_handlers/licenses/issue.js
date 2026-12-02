@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { getLicense, setLicense } from "../_lib/db.js";
-import { allowCors, body, json } from "../_lib/http.js";
-import { requireRole } from "../_lib/auth.js";
+import { getLicense, setLicense } from "../../_lib/db.js";
+import { allowCors, body, json } from "../../_lib/http.js";
+import { requireRole } from "../../_lib/auth.js";
 
 function makeKey() {
   const raw = crypto.randomBytes(10).toString("hex").toUpperCase();

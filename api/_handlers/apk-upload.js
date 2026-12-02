@@ -1,6 +1,6 @@
 import { handleUpload } from "@vercel/blob/client";
-import { allowCors, json } from "./_lib/http.js";
-import { requireRole } from "./_lib/auth.js";
+import { allowCors, json } from "../_lib/http.js";
+import { requireRole } from "../_lib/auth.js";
 
 export default async function handler(req, res) {
   allowCors(res);

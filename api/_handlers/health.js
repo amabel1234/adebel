@@ -1,5 +1,5 @@
-import { assertDbConfig } from "./_lib/db.js";
-import { allowCors, json } from "./_lib/http.js";
+import { assertDbConfig } from "../_lib/db.js";
+import { allowCors, json } from "../_lib/http.js";
 
 export default async function handler(req, res) {
   allowCors(res);

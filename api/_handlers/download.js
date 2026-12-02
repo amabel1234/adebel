@@ -1,4 +1,4 @@
-import { allowCors } from "./_lib/http.js";
+import { allowCors } from "../_lib/http.js";
 
 const KEY = "site:app_info";
 const FALLBACK = "/download/nixx-music.apk";

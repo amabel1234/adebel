@@ -1,5 +1,5 @@
-import { json } from "./_lib/http.js";
-import { obfuscateLuau } from "./_lib/hercules.js";
+import { json } from "../_lib/http.js";
+import { obfuscateLuau } from "../_lib/hercules.js";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const RAW_TTL = 60 * 60 * 24 * 30;

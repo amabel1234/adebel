@@ -1,4 +1,4 @@
-import { requireRole } from "./_lib/auth.js";
+import { requireRole } from "../_lib/auth.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;

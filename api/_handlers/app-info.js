@@ -1,5 +1,5 @@
-import { allowCors, body, json } from "./_lib/http.js";
-import { requireRole } from "./_lib/auth.js";
+import { allowCors, body, json } from "../_lib/http.js";
+import { requireRole } from "../_lib/auth.js";
 
 const KEY = "site:app_info";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;

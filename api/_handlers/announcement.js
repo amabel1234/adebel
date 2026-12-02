@@ -1,5 +1,5 @@
-import { allowCors, body, json } from "./_lib/http.js";
-import { requireRole } from "./_lib/auth.js";
+import { allowCors, body, json } from "../_lib/http.js";
+import { requireRole } from "../_lib/auth.js";
 
 const KEY = "site:announcement";
 const redis = async (command) => {

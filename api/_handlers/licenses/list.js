@@ -1,5 +1,5 @@
-import { allowCors, json } from "../_lib/http.js";
-import { requireRole } from "../_lib/auth.js";
+import { allowCors, json } from "../../_lib/http.js";
+import { requireRole } from "../../_lib/auth.js";
 
 async function redis(command) {
   const url = process.env.UPSTASH_REDIS_REST_URL;
