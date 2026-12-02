@@ -1,0 +1,1111 @@
+/* ============================================================
+   Nixx Music — section yang menempel di atas storefront Nixx.
+   Semua selector di-scope ke #nixx-music supaya tidak bentrok
+   dengan CSS bundel store.
+   ============================================================ */
+
+#nixx-music {
+  --nxm-bg: hsl(47 43% 95%);
+  --nxm-card: hsl(45 37% 98%);
+  --nxm-ink: hsl(233 28% 14%);
+  --nxm-ink-2: hsl(233 20% 28%);
+  --nxm-muted: hsl(233 12% 43%);
+  --nxm-purple: hsl(267 72% 54%);
+  --nxm-purple-dark: hsl(267 72% 44%);
+  --nxm-lime: hsl(72 91% 54%);
+  --nxm-line: hsl(233 16% 82%);
+  --nxm-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  position: relative;
+  padding: 60px 0 56px;
+  background:
+    radial-gradient(860px 420px at 92% -14%, hsl(72 91% 54% / 0.22), transparent 62%),
+    radial-gradient(680px 380px at 0% 6%, hsl(267 72% 54% / 0.10), transparent 64%),
+    var(--nxm-bg);
+  color: var(--nxm-ink);
+  border-bottom: 1px solid var(--nxm-line);
+  font-family: var(--nxm-sans);
+  scroll-margin-top: 92px;
+  overflow: hidden;
+}
+
+#nixx-music::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(hsl(233 28% 14% / 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(233 28% 14% / 0.022) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(620px 420px at 18% 34%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(620px 420px at 18% 34%, #000 0%, transparent 78%);
+}
+
+html.dark #nixx-music {
+  --nxm-bg: hsl(233 30% 12%);
+  --nxm-card: hsl(233 24% 17%);
+  --nxm-ink: hsl(47 43% 96%);
+  --nxm-ink-2: hsl(47 18% 84%);
+  --nxm-muted: hsl(233 16% 74%);
+  --nxm-purple: hsl(267 80% 68%);
+  --nxm-purple-dark: hsl(267 78% 76%);
+  --nxm-lime: hsl(72 91% 60%);
+  --nxm-line: hsl(233 16% 26%);
+}
+
+html.dark #nixx-music {
+  background:
+    radial-gradient(860px 440px at 92% -16%, hsl(72 91% 54% / 0.13), transparent 62%),
+    radial-gradient(720px 420px at -2% 4%, hsl(267 80% 64% / 0.22), transparent 64%),
+    linear-gradient(180deg, hsl(233 31% 11%), hsl(233 30% 14%));
+}
+
+html.dark #nixx-music::before {
+  background-image:
+    linear-gradient(hsl(0 0% 100% / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(0 0% 100% / 0.04) 1px, transparent 1px);
+}
+
+#nixx-music * { box-sizing: border-box; }
+#nixx-music a { text-decoration: none; }
+
+#nixx-music .nxm-inner {
+  width: min(1160px, calc(100% - 40px));
+  margin-inline: auto;
+  position: relative;
+}
+
+/* ---------- top / hero ---------- */
+#nixx-music .nxm-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 44px;
+  align-items: center;
+}
+
+#nixx-music .nxm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--nxm-muted);
+}
+#nixx-music .nxm-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+}
+
+#nixx-music .nxm-brandrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#nixx-music .nxm-icon {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  overflow: hidden;
+  border: 1px solid hsl(233 28% 14% / 0.16);
+  background: #14121f;
+  box-shadow:
+    0 10px 24px hsl(233 28% 14% / 0.18),
+    0 0 0 4px hsl(0 0% 100% / 0.45);
+}
+#nixx-music .nxm-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#nixx-music h1.nxm-title {
+  margin: 14px 0 12px;
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  color: var(--nxm-ink);
+}
+#nixx-music h1.nxm-title span { color: var(--nxm-purple); }
+
+#nixx-music .nxm-lead {
+  margin: 0 0 22px;
+  max-width: 46ch;
+}
+#nixx-music .nxm-lead-main {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--nxm-ink-2);
+}
+#nixx-music .nxm-lead-sub {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--nxm-muted);
+}
+
+#nixx-music .nxm-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 480px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--nxm-line);
+  border-radius: 13px;
+  background: var(--nxm-card);
+  overflow: hidden;
+}
+#nixx-music .nxm-chips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 13px 15px;
+  transition: background 0.18s ease;
+}
+#nixx-music .nxm-chips li + li { border-left: 1px solid var(--nxm-line); }
+#nixx-music .nxm-chips li:hover { background: hsl(233 28% 14% / 0.022); }
+html.dark #nixx-music .nxm-chips li:hover { background: hsl(0 0% 100% / 0.028); }
+
+#nixx-music .nxm-chip-ico {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--nxm-ink);
+  opacity: 0.55;
+}
+#nixx-music .nxm-chips li:hover .nxm-chip-ico { opacity: 0.8; }
+#nixx-music .nxm-chip-ico svg { width: 18px; height: 18px; display: block; }
+
+#nixx-music .nxm-chip-body { display: grid; gap: 2px; min-width: 0; }
+#nixx-music .nxm-chip-body b {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-chip-body small {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--nxm-muted);
+}
+
+#nixx-music .nxm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+#nixx-music .nxm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--nxm-ink);
+  background: transparent;
+  color: var(--nxm-ink);
+  font-family: var(--nxm-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s;
+}
+#nixx-music .nxm-btn svg { width: 16px; height: 16px; }
+#nixx-music .nxm-btn-primary {
+  background: var(--nxm-ink);
+  border-color: var(--nxm-ink);
+  color: var(--nxm-bg);
+  box-shadow: none;
+}
+#nixx-music .nxm-btn-primary:hover {
+  background: hsl(233 28% 22%);
+  border-color: hsl(233 28% 22%);
+  color: hsl(47 43% 96%);
+}
+#nixx-music .nxm-btn-ghost { border-color: var(--nxm-line); background: var(--nxm-card); }
+#nixx-music .nxm-btn-ghost:hover { border-color: var(--nxm-ink); }
+
+#nixx-music .nxm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--nxm-muted);
+}
+#nixx-music .nxm-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--nxm-line);
+  border-radius: 999px;
+  background: hsl(0 0% 100% / 0.5);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#nixx-music .nxm-meta > span:first-child {
+  color: var(--nxm-ink);
+  font-weight: 700;
+  border-color: hsl(38 88% 52% / 0.35);
+  background: hsl(38 92% 94%);
+}
+html.dark #nixx-music .nxm-meta > span { background: hsl(0 0% 100% / 0.04); }
+html.dark #nixx-music .nxm-meta > span:first-child {
+  background: hsl(38 60% 20% / 0.55);
+  border-color: hsl(38 80% 55% / 0.35);
+}
+
+
+#nixx-music .nxm-meta > span.nxm-android-pill {
+  display: inline-block;
+  white-space: nowrap;
+}
+#nixx-music .nxm-meta > span.nxm-android-pill > span { font-weight: inherit; }
+
+/* ---------- visual ---------- */
+#nixx-music .nxm-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 400px;
+}
+#nixx-music .nxm-blob {
+  position: absolute;
+  width: 336px;
+  height: 336px;
+  border-radius: 46% 54% 58% 42% / 48% 40% 60% 52%;
+  background:
+    radial-gradient(circle at 32% 26%, hsl(72 100% 70%), hsl(72 91% 52%) 62%, hsl(76 84% 46%));
+  opacity: 0.92;
+  filter: saturate(1.02);
+  transform: rotate(-9deg);
+  box-shadow: 0 40px 90px hsl(72 91% 48% / 0.3);
+}
+#nixx-music .nxm-visual::before {
+  content: "";
+  position: absolute;
+  width: 366px;
+  height: 366px;
+  border-radius: 50%;
+  border: 1px dashed hsl(267 72% 54% / 0.16);
+  transform: rotate(-9deg);
+}
+#nixx-music .nxm-visual .nxm-phone { position: relative; transform: rotate(-4deg); }
+#nixx-music .nxm-float {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--nxm-ink);
+  background: var(--nxm-card);
+  padding: 9px 15px;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 var(--nxm-ink);
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-float-free {
+  top: 22px;
+  right: 6px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--nxm-ink);
+  border-color: var(--nxm-ink);
+  color: var(--nxm-lime);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  transform: rotate(8deg);
+  box-shadow: 3px 3px 0 hsl(72 91% 52%);
+}
+#nixx-music .nxm-float-free small { display: block; font-size: 8px; letter-spacing: 0.16em; opacity: 0.85; }
+#nixx-music .nxm-float-ver { bottom: 30px; left: 2px; transform: rotate(-5deg); }
+
+/* ---------- phone mockup ---------- */
+#nixx-music .nxm-phone {
+  width: 232px;
+  aspect-ratio: 9 / 19.4;
+  padding: 8px;
+  border-radius: 34px;
+  background: linear-gradient(180deg, #191926, #0c0c13);
+  border: 1.5px solid var(--nxm-ink);
+  box-shadow:
+    0 26px 54px hsl(233 28% 14% / 0.24),
+    0 4px 0 hsl(0 0% 100% / 0.35) inset;
+  flex: 0 0 auto;
+}
+#nixx-music .nxm-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 27px;
+  overflow: hidden;
+  background: #101018;
+  color: #fff;
+  font-family: var(--nxm-sans);
+  display: flex;
+  flex-direction: column;
+}
+#nixx-music .nxm-screen > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+#nixx-music .nxm-screen::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  z-index: 5;
+}
+#nixx-music .nxm-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 14px 4px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+}
+#nixx-music .nxm-status i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; display: inline-block; margin-left: 2px; }
+
+#nixx-music .nxm-pad { padding: 4px 12px 0; }
+#nixx-music .nxm-greet { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+#nixx-music .nxm-greet small { display: block; font-size: 7.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45); }
+#nixx-music .nxm-greet strong { font-size: 13px; letter-spacing: -0.02em; display: block; margin-top: 1px; }
+#nixx-music .nxm-avatar {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 9px; font-weight: 700;
+  background: linear-gradient(135deg, var(--nxm-purple), #d946ef);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+#nixx-music .nxm-art {
+  margin-top: 9px;
+  border-radius: 14px;
+  padding: 10px;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(150deg, #7b3ff2 0%, #b429e0 44%, #ff5d7e 76%, #ffb45c 100%);
+  position: relative;
+  overflow: hidden;
+}
+#nixx-music .nxm-art::before {
+  content: "";
+  position: absolute;
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  top: -36px; right: -26px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4), transparent 68%);
+}
+#nixx-music .nxm-art small { font-size: 7px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+#nixx-music .nxm-art b { font-size: 13px; letter-spacing: -0.02em; margin-top: 2px; }
+#nixx-music .nxm-art span { font-size: 8px; opacity: 0.85; }
+#nixx-music .nxm-art-play {
+  position: absolute;
+  right: 9px; bottom: 9px;
+  width: 27px; height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  color: #101018;
+  display: grid; place-items: center;
+  font-size: 9px;
+}
+
+#nixx-music .nxm-circles { display: flex; gap: 8px; margin-top: 10px; overflow: hidden; }
+#nixx-music .nxm-circle { width: 46px; flex: 0 0 auto; text-align: center; }
+#nixx-music .nxm-circle i {
+  display: block;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+#nixx-music .nxm-circle span { font-size: 6.5px; color: rgba(255, 255, 255, 0.5); }
+
+#nixx-music .nxm-rows { margin-top: 10px; display: grid; gap: 7px; padding: 0 12px; }
+#nixx-music .nxm-row { display: flex; align-items: center; gap: 8px; }
+#nixx-music .nxm-thumb { width: 26px; height: 26px; border-radius: 7px; flex: 0 0 auto; }
+#nixx-music .nxm-lines { flex: 1; min-width: 0; }
+#nixx-music .nxm-lines b { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.55); width: 72%; }
+#nixx-music .nxm-lines i { display: block; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); width: 44%; margin-top: 4px; }
+#nixx-music .nxm-more { color: rgba(255, 255, 255, 0.3); font-size: 10px; letter-spacing: 1px; }
+
+#nixx-music .nxm-mini {
+  margin: auto 8px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#nixx-music .nxm-mini .nxm-thumb { width: 21px; height: 21px; border-radius: 6px; }
+#nixx-music .nxm-mini .nxm-play {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--nxm-lime);
+  color: #101018;
+  display: grid; place-items: center;
+  font-size: 7px;
+}
+
+/* player screen */
+#nixx-music .nxm-topbar { display: flex; justify-content: space-between; padding: 2px 14px 0; font-size: 10px; color: rgba(255, 255, 255, 0.55); }
+#nixx-music .nxm-poster {
+  margin: 14px 18px 0;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #2a1b57 0%, #7b3ff2 45%, #e04bb5 78%, #ffb45c 100%);
+  position: relative;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.42);
+}
+#nixx-music .nxm-poster::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 8px);
+}
+#nixx-music .nxm-track-info { padding: 14px 18px 0; }
+#nixx-music .nxm-track-info b { display: block; font-size: 13px; letter-spacing: -0.02em; }
+#nixx-music .nxm-track-info span { font-size: 8.5px; color: rgba(255, 255, 255, 0.5); }
+#nixx-music .nxm-progress { padding: 12px 18px 0; }
+#nixx-music .nxm-bar { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); position: relative; }
+#nixx-music .nxm-bar i { position: absolute; inset: 0 42% 0 0; border-radius: 99px; background: var(--nxm-lime); }
+#nixx-music .nxm-bar i::after {
+  content: "";
+  position: absolute;
+  right: -3px; top: 50%;
+  transform: translateY(-50%);
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+#nixx-music .nxm-times { display: flex; justify-content: space-between; font-size: 7px; color: rgba(255, 255, 255, 0.42); margin-top: 5px; }
+#nixx-music .nxm-controls { display: flex; align-items: center; justify-content: center; gap: 13px; padding: 14px 0 0; color: rgba(255, 255, 255, 0.8); }
+#nixx-music .nxm-ctrl { width: 22px; height: 22px; display: grid; place-items: center; }
+#nixx-music .nxm-ctrl svg { width: 12px; height: 12px; }
+#nixx-music .nxm-ctrl-main {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--nxm-purple);
+  color: #fff;
+  box-shadow: 0 8px 22px hsl(267 72% 54% / 0.5);
+}
+#nixx-music .nxm-ctrl-main svg { width: 16px; height: 16px; }
+
+/* lyrics screen */
+#nixx-music .nxm-screen-lyrics { justify-content: center; }
+#nixx-music .nxm-lyrics-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(201, 242, 74, 0.22), transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(123, 63, 242, 0.62), transparent 55%),
+    radial-gradient(circle at 50% 88%, rgba(31, 182, 201, 0.4), transparent 60%),
+    #0d0d16;
+  filter: blur(2px);
+  transform: scale(1.08);
+}
+#nixx-music .nxm-lyrics {
+  position: relative;
+  padding: 0 16px;
+  text-align: center;
+}
+#nixx-music .nxm-lyrics p {
+  margin: 0 0 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.3);
+}
+#nixx-music .nxm-lyrics p.on { color: #fff; font-size: 12.5px; text-shadow: 0 0 22px rgba(255, 255, 255, 0.3); }
+#nixx-music .nxm-lyrics-chip {
+  position: absolute;
+  left: 50%; bottom: 12px;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 7px;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+#nixx-music .nxm-lyrics-chip b {
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: var(--nxm-lime);
+  color: #101018;
+  display: grid; place-items: center;
+  font-size: 6px;
+}
+
+/* screenshot upload (real images) */
+#nixx-music .nxm-shot {
+  width: 232px;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+#nixx-music .nxm-shot .nxm-phone { width: 100%; }
+#nixx-music .nxm-shot img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 27px; }
+
+/* ---------- gallery ---------- */
+#nixx-music .nxm-gallery { margin-top: 40px; }
+#nixx-music .nxm-gallery-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+#nixx-music .nxm-gallery-head h2 {
+  margin: 0;
+  font-size: clamp(19px, 2.4vw, 24px);
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-gallery-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--nxm-muted); }
+#nixx-music .nxm-arrows { display: flex; gap: 7px; }
+#nixx-music .nxm-arrow {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--nxm-line);
+  background: var(--nxm-card);
+  color: var(--nxm-ink);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s;
+}
+#nixx-music .nxm-arrow:hover { background: var(--nxm-ink); color: var(--nxm-bg); }
+#nixx-music .nxm-arrow svg { width: 13px; height: 13px; }
+
+#nixx-music .nxm-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 6px 2px 14px;
+  scrollbar-width: none;
+}
+#nixx-music .nxm-track::-webkit-scrollbar { display: none; }
+#nixx-music .nxm-shot { scroll-snap-align: start; }
+#nixx-music .nxm-cap { display: flex; align-items: baseline; gap: 7px; margin-top: 10px; font-size: 11.5px; }
+#nixx-music .nxm-cap b { font-size: 12.5px; }
+#nixx-music .nxm-cap span { color: var(--nxm-muted); }
+#nixx-music .nxm-cap i {
+  margin-left: auto;
+  font-style: normal;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 9px;
+  color: var(--nxm-purple);
+}
+
+/* ---------- feature list ---------- */
+#nixx-music .nxm-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#nixx-music .nxm-features li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 15px 16px;
+  border: 1px solid var(--nxm-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.75), hsl(0 0% 100% / 0.4));
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+#nixx-music .nxm-features li:hover {
+  transform: translateY(-3px);
+  border-color: hsl(267 72% 54% / 0.4);
+  box-shadow: 0 14px 30px hsl(233 28% 14% / 0.09);
+}
+#nixx-music .nxm-features li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nxm-purple), var(--nxm-lime));
+  box-shadow: 0 0 0 3px hsl(267 72% 54% / 0.10);
+  margin-top: 5px;
+}
+#nixx-music .nxm-features b { display: block; font-size: 12.5px; letter-spacing: -0.01em; }
+#nixx-music .nxm-features span { display: block; font-size: 11.5px; color: var(--nxm-muted); line-height: 1.45; margin-top: 2px; }
+
+/* ---------- permalink halaman khusus ---------- */
+#nixx-music .nxm-permalink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 5px 11px 5px 9px;
+  border: 1px dashed var(--nxm-line);
+  border-radius: 999px;
+  background: transparent;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--nxm-muted);
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+#nixx-music .nxm-permalink b { color: var(--nxm-ink); font-weight: 700; }
+#nixx-music .nxm-permalink svg { width: 11px; height: 11px; opacity: 0.7; }
+#nixx-music .nxm-permalink:hover {
+  border-color: var(--nxm-ink);
+  background: hsl(233 28% 14% / 0.03);
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-permalink-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--nxm-lime);
+  box-shadow: 0 0 0 2px hsl(72 91% 54% / 0.22);
+}
+html.dark #nixx-music .nxm-permalink { background: transparent; }
+html.dark #nixx-music .nxm-permalink b { color: var(--nxm-ink); }
+
+/* ---------- reviews ---------- */
+#nixx-music .nxm-reviews {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--nxm-line);
+}
+#nixx-music .nxm-score {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+#nixx-music .nxm-score b {
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-stars {
+  color: #d97706;
+  letter-spacing: 1px;
+  font-size: 13px;
+  line-height: 1;
+}
+html.dark #nixx-music .nxm-stars { color: #fbbf24; }
+#nixx-music .nxm-score .nxm-stars { margin: 6px 0 4px; }
+#nixx-music .nxm-score small {
+  font-size: 12px;
+  color: var(--nxm-muted);
+}
+#nixx-music .nxm-quotes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#nixx-music .nxm-quote {
+  padding: 14px 16px;
+  border: 1px solid var(--nxm-line);
+  border-radius: 12px;
+  background: var(--nxm-card);
+}
+#nixx-music .nxm-quote .nxm-stars {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: block;
+}
+#nixx-music .nxm-quote p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--nxm-ink);
+}
+#nixx-music .nxm-quote small {
+  font-size: 11px;
+  color: var(--nxm-muted);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  #nixx-music .nxm-top { grid-template-columns: 1fr; gap: 30px; }
+  #nixx-music .nxm-visual { min-height: 0; padding: 12px 0 6px; }
+  #nixx-music .nxm-blob { width: 270px; height: 270px; }
+  #nixx-music .nxm-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  #nixx-music { padding: 40px 0 40px; }
+  #nixx-music .nxm-inner { width: calc(100% - 32px); }
+  #nixx-music .nxm-visual .nxm-phone { width: 208px; }
+  #nixx-music .nxm-float-free { width: 66px; height: 66px; font-size: 11px; right: -4px; }
+  #nixx-music .nxm-title { font-size: clamp(30px, 9vw, 40px); }
+  #nixx-music .nxm-features { grid-template-columns: 1fr; }
+  #nixx-music .nxm-shot { width: 74vw; max-width: 240px; }
+  #nixx-music .nxm-meta { font-size: 11.5px; }
+  #nixx-music .nxm-meta > span { padding: 5px 10px; }
+  #nixx-music .nxm-reviews { grid-template-columns: 1fr; gap: 16px; }
+  #nixx-music .nxm-score { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  #nixx-music .nxm-score b { font-size: 28px; }
+  #nixx-music .nxm-score .nxm-stars { margin: 0; }
+  #nixx-music .nxm-score small { width: 100%; }
+  #nixx-music .nxm-quotes { grid-template-columns: 1fr; }
+  #nixx-music .nxm-chips { grid-template-columns: 1fr; }
+  #nixx-music .nxm-chips li + li { border-left: 0; border-top: 1px solid var(--nxm-line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nixx-music * { transition-duration: 0.01ms !important; }
+}
+
+/* ---------- penyesuaian mode gelap ---------- */
+html.dark #nixx-music .nxm-features li {
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.05), hsl(0 0% 100% / 0.02));
+}
+html.dark #nixx-music .nxm-quote {
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.06), hsl(0 0% 100% / 0.025));
+}
+html.dark #nixx-music .nxm-features li:hover,
+html.dark #nixx-music .nxm-quote:hover {
+  border-color: hsl(267 80% 68% / 0.45);
+  box-shadow: 0 14px 30px hsl(0 0% 0% / 0.35);
+}
+html.dark #nixx-music .nxm-float {
+  background: hsl(233 24% 17%);
+  box-shadow: 3px 3px 0 hsl(233 30% 6%);
+}
+html.dark #nixx-music .nxm-phone {
+  border-color: hsl(0 0% 100% / 0.16);
+  box-shadow:
+    0 30px 64px hsl(0 0% 0% / 0.55),
+    inset 0 3px 0 hsl(0 0% 100% / 0.07);
+}
+html.dark #nixx-music .nxm-float-free {
+  background: hsl(47 43% 96%);
+  border-color: hsl(47 43% 96%);
+  color: hsl(233 28% 14%);
+  box-shadow: 3px 3px 0 hsl(72 91% 52%);
+}
+html.dark #nixx-music .nxm-btn-primary {
+  background: hsl(47 43% 96%);
+  border-color: hsl(47 43% 96%);
+  color: hsl(233 28% 14%);
+}
+html.dark #nixx-music .nxm-btn-primary:hover {
+  background: hsl(72 91% 56%);
+  border-color: hsl(72 91% 56%);
+  color: hsl(233 28% 14%);
+}
+html.dark #nixx-music .nxm-icon {
+  border-color: hsl(0 0% 100% / 0.14);
+  box-shadow:
+    0 10px 24px hsl(0 0% 0% / 0.5),
+    0 0 0 4px hsl(0 0% 100% / 0.06);
+}
+html.dark #nixx-music .nxm-btn-ghost {
+  background: hsl(233 24% 18%);
+  border-color: hsl(233 16% 32%);
+  color: var(--nxm-ink);
+}
+html.dark #nixx-music .nxm-btn-ghost:hover { border-color: var(--nxm-ink); }
+html.dark #nixx-music .nxm-blob {
+  opacity: 0.82;
+  box-shadow: 0 40px 100px hsl(72 91% 48% / 0.22);
+}
+
+
+/* ---------- equalizer + live download ---------- */
+#nixx-music .nxm-title-wrap{
+  display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;
+}
+#nixx-music .nxm-title-wrap .nxm-title{margin:14px 0 0}
+#nixx-music .nxm-eq{
+  display:inline-flex;align-items:flex-end;gap:3px;
+  height:22px;margin-bottom:10px;padding:4px 0;
+}
+#nixx-music .nxm-eq span{
+  width:3px;height:100%;border-radius:2px;
+  background:var(--nxm-ink);
+  opacity:.75;
+  transform-origin:bottom;
+  animation:nxm-eq 900ms ease-in-out infinite alternate;
+}
+#nixx-music .nxm-eq span:nth-child(2){animation-duration:700ms;animation-delay:-200ms;height:60%}
+#nixx-music .nxm-eq span:nth-child(3){animation-duration:820ms;animation-delay:-450ms;height:85%}
+#nixx-music .nxm-eq span:nth-child(4){animation-duration:640ms;animation-delay:-120ms;height:45%}
+@keyframes nxm-eq{
+  0%{transform:scaleY(.25)}
+  100%{transform:scaleY(1)}
+}
+
+#nixx-music .nxm-meta-download{gap:7px}
+#nixx-music .nxm-live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#22c55e;flex:0 0 auto;
+  box-shadow:0 0 0 0 rgba(34,197,94,.55);
+  animation:nxm-live 1.8s ease-out infinite;
+}
+@keyframes nxm-live{
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}
+  70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}
+  100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+html.dark #nixx-music .nxm-eq span{background:var(--nxm-lime);opacity:.9}
+
+@media (max-width: 620px){
+  #nixx-music .nxm-eq{height:18px;margin-bottom:8px}
+  #nixx-music .nxm-title-wrap{gap:10px}
+}
+
+
+/* ---------- app detail modal ---------- */
+#nixx-music .nxm-icon{cursor:pointer;transition:transform .18s ease, box-shadow .18s ease}
+#nixx-music .nxm-icon:hover{transform:translateY(-2px)}
+#nixx-music .nxm-visual .nxm-phone{cursor:pointer;transition:transform .2s ease}
+#nixx-music .nxm-visual .nxm-phone:hover{transform:translateY(-3px)}
+#nixx-music .nxm-shot .nxm-phone{cursor:pointer;transition:transform .2s ease, box-shadow .2s ease}
+#nixx-music .nxm-shot .nxm-phone:hover{transform:translateY(-4px)}
+
+.nxm-detail-backdrop{
+  position:fixed;inset:0;z-index:1400;
+  display:grid;place-items:center;padding:20px;
+  background:rgba(15,16,24,.42);
+  opacity:0;transition:opacity .22s ease;
+}
+.nxm-detail-backdrop.open{opacity:1}
+html.dark .nxm-detail-backdrop{background:rgba(2,3,8,.6)}
+.nxm-detail{
+  position:relative;width:min(520px,100%);
+  background:hsl(var(--background,47 43% 95%));
+  color:hsl(var(--foreground,233 28% 14%));
+  border:1px solid hsl(var(--border,233 16% 84%));
+  border-radius:20px;padding:24px;
+  box-shadow:0 24px 60px rgba(20,22,40,.18);
+  transform:translateY(10px) scale(.985);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.nxm-detail-backdrop.open .nxm-detail{transform:none}
+html.dark .nxm-detail{box-shadow:0 24px 60px rgba(0,0,0,.45)}
+
+.nxm-detail-close{
+  position:absolute;top:14px;right:14px;
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid hsl(var(--border,233 16% 84%));border-radius:10px;
+  background:transparent;color:hsl(var(--muted-foreground,233 12% 44%));
+  cursor:pointer;transition:background .16s,color .16s;
+}
+.nxm-detail-close:hover{background:hsl(var(--muted,45 32% 93%));color:hsl(var(--foreground,233 28% 14%))}
+.nxm-detail-close svg{width:16px;height:16px}
+
+.nxm-detail-head{display:flex;gap:14px;align-items:flex-start;padding-right:40px;margin-bottom:20px}
+.nxm-detail-icon{
+  width:64px;height:64px;flex:0 0 auto;border-radius:18px;overflow:hidden;
+  border:1px solid hsl(var(--border,233 16% 84%));
+  background:hsl(var(--card,45 40% 98%));
+}
+.nxm-detail-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.nxm-detail-eyebrow{
+  display:inline-block;margin-bottom:6px;
+  font:500 10px/1 var(--app-font-mono,"DM Mono",monospace);
+  letter-spacing:.12em;text-transform:uppercase;
+  color:hsl(var(--muted-foreground,233 12% 44%));
+}
+.nxm-detail h3{
+  margin:0 0 4px;font:700 28px/1.1 var(--app-font-display,"Space Grotesk",sans-serif);
+  letter-spacing:-.04em;color:hsl(var(--foreground,233 28% 14%));
+}
+.nxm-detail-head p{
+  margin:0;font:400 13px/1.6 var(--app-font-body,"Inter",sans-serif);
+  color:hsl(var(--muted-foreground,233 12% 44%));
+}
+.nxm-detail-meta{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px;
+}
+.nxm-detail-meta > div{
+  padding:12px;border:1px solid hsl(var(--border,233 16% 84%));
+  border-radius:12px;background:hsl(var(--card,45 40% 98%));
+}
+.nxm-detail-meta small{
+  display:block;margin-bottom:4px;
+  font:600 10px/1 var(--app-font-mono,"DM Mono",monospace);
+  letter-spacing:.08em;text-transform:uppercase;
+  color:hsl(var(--muted-foreground,233 12% 44%));
+}
+.nxm-detail-meta b{
+  font:600 15px/1.2 var(--app-font-display,"Space Grotesk",sans-serif);
+  color:hsl(var(--foreground,233 28% 14%));
+}
+.nxm-detail-log{margin-bottom:20px}
+.nxm-detail-log-label{
+  display:block;margin-bottom:10px;
+  font:600 11px/1 var(--app-font-mono,"DM Mono",monospace);
+  letter-spacing:.08em;text-transform:uppercase;
+  color:hsl(var(--muted-foreground,233 12% 44%));
+}
+.nxm-detail-log ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.nxm-detail-log li{
+  position:relative;padding-left:14px;
+  font:400 13px/1.55 var(--app-font-body,"Inter",sans-serif);
+  color:hsl(var(--foreground,233 28% 14%)/.85);
+}
+.nxm-detail-log li::before{
+  content:"";position:absolute;left:0;top:.6em;width:4px;height:4px;
+  border-radius:50%;background:hsl(var(--muted-foreground,233 12% 44%));
+}
+.nxm-detail-actions{display:flex;gap:10px}
+.nxm-detail-actions .nxm-btn{flex:1}
+
+@media (max-width:560px){
+  .nxm-detail{padding:20px;border-radius:18px}
+  .nxm-detail-meta{gap:8px}
+  .nxm-detail-meta > div{padding:10px}
+  .nxm-detail-actions{flex-direction:column}
+}
+
+
+/* ---------- image preview ---------- */
+.nxm-img-backdrop{
+  position:fixed;inset:0;z-index:1400;
+  display:grid;place-items:center;padding:24px;
+  background:rgba(10,12,20,.72);
+  opacity:0;transition:opacity .2s ease;
+}
+.nxm-img-backdrop.open{opacity:1}
+.nxm-img-preview{
+  position:relative;
+  max-width:min(360px, 88vw);
+  transform:translateY(8px) scale(.985);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.nxm-img-backdrop.open .nxm-img-preview{transform:none}
+.nxm-img-frame{
+  padding:10px;
+  border-radius:38px;
+  background:linear-gradient(180deg,#1a1b27,#0f1018);
+  border:1.5px solid rgba(255,255,255,.12);
+  box-shadow:0 28px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.nxm-img-screen{
+  position:relative;
+  border-radius:29px;
+  overflow:hidden;
+  background:#101018;
+}
+.nxm-img-screen::before{
+  content:"";
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:72px;height:6px;border-radius:99px;
+  background:rgba(0,0,0,.55);z-index:2;
+}
+.nxm-img-screen img{
+  display:block;width:100%;height:auto;max-height:78vh;
+}
+.nxm-img-close{
+  position:absolute;top:-12px;right:-12px;
+  width:36px;height:36px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  background:rgba(20,22,34,.9);color:#fff;cursor:pointer;
+  transition:background .16s,transform .16s;
+}
+.nxm-img-close:hover{background:rgba(40,44,64,.95);transform:scale(1.04)}
+.nxm-img-close svg{width:16px;height:16px}
+
+
+/* ---------- FAQ ---------- */
+#nixx-music .nxm-faq{
+  margin-top:28px;
+  padding-top:24px;
+  border-top:1px solid var(--nxm-line);
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+}
+#nixx-music .nxm-faq-head h2{
+  margin:0 0 6px;
+  font-size:20px;
+  line-height:1.2;
+  letter-spacing:-.03em;
+  font-weight:700;
+  color:var(--nxm-ink);
+}
+#nixx-music .nxm-faq-head p{
+  margin:0;
+  font-size:13px;
+  line-height:1.55;
+  color:var(--nxm-muted);
+}
+#nixx-music .nxm-faq-list{display:grid}
+#nixx-music .nxm-faq-item{
+  border-bottom:1px solid var(--nxm-line);
+}
+#nixx-music .nxm-faq-item:first-child{border-top:1px solid var(--nxm-line)}
+#nixx-music .nxm-faq-item summary{
+  list-style:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:15px 0;
+  font-size:14px;
+  font-weight:600;
+  color:var(--nxm-ink);
+}
+#nixx-music .nxm-faq-item summary::-webkit-details-marker{display:none}
+#nixx-music .nxm-faq-item summary svg{
+  width:16px;height:16px;flex:0 0 auto;
+  color:var(--nxm-muted);
+  transition:transform .2s ease;
+}
+#nixx-music .nxm-faq-item[open] summary svg{transform:rotate(180deg)}
+#nixx-music .nxm-faq-a{padding:0 0 16px}
+#nixx-music .nxm-faq-a p{
+  margin:0;
+  max-width:62ch;
+  font-size:13px;
+  line-height:1.7;
+  color:var(--nxm-muted);
+}
+@media (max-width: 800px){
+  #nixx-music .nxm-faq{grid-template-columns:1fr;gap:14px}
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Nixx Music | APK Pemutar Musik Gratis</title>
+    <meta name="description" content="Nixx Music — pemutar musik Android yang ringan, lirik sinkron, dan bisa didengar offline. Unduh APK gratis di nixx/nixmusic." />
+    <meta name="theme-color" content="#f7f3e8" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="/nixmusic" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nixx Music — APK Pemutar Musik" />
+    <meta property="og:description" content="Ringan, lirik sinkron, bisa offline. Unduh APK Nixx Music gratis." />
+    <meta property="og:url" content="/nixmusic" />
+    <meta property="og:image" content="/assets/app/icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nixx Music — APK Pemutar Musik" />
+    <meta name="twitter:description" content="Ringan, lirik sinkron, bisa offline. Unduh APK Nixx Music gratis." />
+    <meta name="twitter:image" content="/assets/app/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/ncl-favicon.png?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>(function(){try{var s=localStorage.getItem("nixx-theme");var d=s?s==="dark":!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}})();</script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DODuK8Z4.css">
+    <link rel="stylesheet" href="/feature-overrides.css">
+    <link rel="stylesheet" href="/nixx-music.css">
+    <script defer src="/nixx-music.js"></script>
+    <style>
+      .nxm-page-foot {
+        border-top: 1px solid hsl(var(--border));
+        background: hsl(var(--background));
+      }
+      .nxm-page-foot .footer-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 22px 0;
+        font-size: 12px;
+        color: hsl(var(--muted-foreground));
+      }
+      .nxm-page-foot a { color: hsl(var(--foreground)); font-weight: 600; text-decoration: none; }
+      .nxm-page-foot a:hover { color: hsl(var(--primary)); }
+      .nxm-page-foot b { color: hsl(var(--primary)); }
+      #nixx-music .nxm-permalink { display: none; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-wrap">
+        <a class="brand" href="/" aria-label="Nixx Store">
+          <span class="brand-mark">N</span>
+          <span class="brand-name">nixx<span>/</span>nixmusic</span>
+        </a>
+        <div class="nav-actions">
+          <button type="button" class="nixx-theme-toggle" data-nixx-theme-toggle role="switch" aria-checked="false" aria-label="Aktifkan mode gelap">
+            <span class="nixx-theme-thumb" aria-hidden="true">
+              <svg class="nixx-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+              <svg class="nixx-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.3A8.6 8.6 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>
+            </span>
+          </button>
+          <a class="button button-primary button-small" href="/">Buka Store</a>
+        </div>
+      </div>
+    </header>
+
+    <main></main>
+
+    <footer class="nxm-page-foot">
+      <div class="footer-wrap">
+        <span><b>nixx/nixmusic</b> — aplikasi musik dari Nixx Store.</span>
+        <span><a href="/">Lihat produk VVIP &amp; script →</a></span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var btn = document.querySelector("[data-nixx-theme-toggle]");
+        if (!btn) return;
+        var apply = function (dark, animate) {
+          if (animate) {
+            root.classList.add("nixx-theming");
+            setTimeout(function () { root.classList.remove("nixx-theming"); }, 420);
+          }
+          root.classList.toggle("dark", dark);
+          document.body.classList.toggle("nixx-dark", dark);
+          root.style.colorScheme = dark ? "dark" : "light";
+          btn.setAttribute("aria-checked", String(dark));
+          btn.setAttribute("aria-label", dark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+        };
+        apply(root.classList.contains("dark"), false);
+        btn.addEventListener("click", function () {
+          var dark = !root.classList.contains("dark");
+          apply(dark, true);
+          try { localStorage.setItem("nixx-theme", dark ? "dark" : "light"); } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>
