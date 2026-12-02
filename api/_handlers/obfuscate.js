@@ -3,7 +3,7 @@ import { obfuscateLuau } from "../_lib/hercules.js";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const RAW_TTL = 60 * 60 * 24 * 30;
-const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://nixcooll.biz.id").replace(/\/+$/, "");
+const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://www.nixx.lol").replace(/\/+$/, "");
 
 const clean = value => String(value ?? "").replace(/\r\n/g, "\n");
 

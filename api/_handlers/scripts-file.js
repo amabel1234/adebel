@@ -3,7 +3,7 @@ const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITHUB_REPO = process.env.GITHUB_REPO || "amabel1234/nixxabl";
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
-const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://nixcooll.biz.id").replace(/\/+$/, "");
+const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://www.nixx.lol").replace(/\/+$/, "");
 const KEY = "site:scripts";
 
 function send(res, status, body, contentType = "application/json; charset=utf-8") {
@@ -45,7 +45,7 @@ function publicUrl(req, id, type) {
 
 function isPublicDomain(req) {
   const host = String(req.headers?.host || "").split(":")[0].toLowerCase();
-  return host === "nixcooll.biz.id" || host === "www.nixcooll.biz.id";
+  return host === "nixcooll.biz.id" || host === "www.nixcooll.biz.id" || host === "nixx.lol" || host === "www.nixx.lol";
 }
 
 export default async function handler(req, res) {
