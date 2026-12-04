@@ -79,7 +79,7 @@
 
   function buildSection() {
     var sizeText = "36,2 MB";
-    var versionText = "v5.3.0";
+    var versionText = "v5.3.1";
 
     var section = document.createElement("section");
     section.id = SECTION_ID;
@@ -301,7 +301,7 @@
     var existing = document.querySelector(".nxm-detail-backdrop");
     if (existing) existing.remove();
     var info = state.info || {};
-    var ver = String(info.version || "5.3.0");
+    var ver = String(info.version || "5.3.1");
     var size = info.sizeMb ? (String(info.sizeMb).replace(".", ",") + " MB") : "36,2 MB";
     var android = String(info.minAndroid || "10").replace(/\++$/, "");
     var changelog = Array.isArray(info.changelog) && info.changelog.length ? info.changelog : [
