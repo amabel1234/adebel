@@ -78,7 +78,7 @@
   }
 
   function buildSection() {
-    var sizeText = "59,8 MB";
+    var sizeText = "36,2 MB";
     var versionText = "v5.3.0";
 
     var section = document.createElement("section");
@@ -251,7 +251,7 @@
     var version = String(info.version || "").trim();
     if (version && version.charAt(0) !== "v") version = "v" + version;
     var size = Number(info.sizeMb);
-    var sizeText = Number.isFinite(size) && size > 0 ? String(size).replace(".", ",") + " MB" : "59,8 MB";
+    var sizeText = Number.isFinite(size) && size > 0 ? String(size).replace(".", ",") + " MB" : "36,2 MB";
 
     if (version) setAll(section, "[data-nxm-version]", version);
     if (sizeText) setAll(section, "[data-nxm-size]", sizeText);
@@ -302,7 +302,7 @@
     if (existing) existing.remove();
     var info = state.info || {};
     var ver = String(info.version || "5.3.0");
-    var size = info.sizeMb ? (String(info.sizeMb).replace(".", ",") + " MB") : "59,8 MB";
+    var size = info.sizeMb ? (String(info.sizeMb).replace(".", ",") + " MB") : "36,2 MB";
     var android = String(info.minAndroid || "10").replace(/\++$/, "");
     var changelog = Array.isArray(info.changelog) && info.changelog.length ? info.changelog : [
       "Build slim: lebih ringan dan cepat dibuka.",

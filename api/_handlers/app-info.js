@@ -15,7 +15,7 @@ const MAX_SCREENSHOTS = 8;
 export const DEFAULT_APP_INFO = {
   name: "Nixx Music",
   version: "5.3.0",
-  sizeMb: 59.8,
+  sizeMb: 36.2,
   minAndroid: "10",
   downloadUrl: "/api/download",
   iconUrl: "/assets/app/icon.png",
@@ -108,8 +108,8 @@ function publicScreenshot(shot) {
 
 function publicInfo(stored) {
   const merged = { ...DEFAULT_APP_INFO, ...(stored || {}) };
-  /* data lama tersimpan dengan ukuran default 29,9 MB ikut diperbarui */
-  if (Number(merged.sizeMb) === 29.9 || Number(merged.sizeMb) === 63) merged.sizeMb = DEFAULT_APP_INFO.sizeMb;
+  /* ukuran lama (29,9 / 59,8 / 63 MB) ikut diperbarui ke ukuran APK sekarang */
+  if ([29.9, 59.8, 63].includes(Number(merged.sizeMb))) merged.sizeMb = DEFAULT_APP_INFO.sizeMb;
   const shots = Array.isArray(merged.screenshots) ? merged.screenshots : [];
   return {
     ...merged,
