@@ -10,17 +10,17 @@
   --nxm-ink: hsl(233 28% 14%);
   --nxm-ink-2: hsl(233 20% 28%);
   --nxm-muted: hsl(233 12% 43%);
-  --nxm-purple: hsl(267 72% 54%);
-  --nxm-purple-dark: hsl(267 72% 44%);
-  --nxm-lime: hsl(72 91% 54%);
+  --nxm-purple: hsl(38 92% 48%);
+  --nxm-purple-dark: hsl(38 92% 40%);
+  --nxm-lime: hsl(355 100% 78%);
   --nxm-line: hsl(233 16% 82%);
   --nxm-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   position: relative;
   padding: 60px 0 56px;
   background:
-    radial-gradient(860px 420px at 92% -14%, hsl(72 91% 54% / 0.22), transparent 62%),
-    radial-gradient(680px 380px at 0% 6%, hsl(267 72% 54% / 0.10), transparent 64%),
+    radial-gradient(860px 420px at 92% -14%, hsl(355 100% 80% / 0.22), transparent 62%),
+    radial-gradient(680px 380px at 0% 6%, hsl(38 92% 48% / 0.12), transparent 64%),
     var(--nxm-bg);
   color: var(--nxm-ink);
   border-bottom: 1px solid var(--nxm-line);
@@ -48,16 +48,16 @@ html.dark #nixx-music {
   --nxm-ink: hsl(47 43% 96%);
   --nxm-ink-2: hsl(47 18% 84%);
   --nxm-muted: hsl(233 16% 74%);
-  --nxm-purple: hsl(267 80% 68%);
-  --nxm-purple-dark: hsl(267 78% 76%);
-  --nxm-lime: hsl(72 91% 60%);
+  --nxm-purple: hsl(38 95% 60%);
+  --nxm-purple-dark: hsl(38 95% 70%);
+  --nxm-lime: hsl(355 100% 80%);
   --nxm-line: hsl(233 16% 26%);
 }
 
 html.dark #nixx-music {
   background:
-    radial-gradient(860px 440px at 92% -16%, hsl(72 91% 54% / 0.13), transparent 62%),
-    radial-gradient(720px 420px at -2% 4%, hsl(267 80% 64% / 0.22), transparent 64%),
+    radial-gradient(860px 440px at 92% -16%, hsl(355 100% 80% / 0.13), transparent 62%),
+    radial-gradient(720px 420px at -2% 4%, hsl(38 95% 60% / 0.22), transparent 64%),
     linear-gradient(180deg, hsl(233 31% 11%), hsl(233 30% 14%));
 }
 
@@ -289,11 +289,11 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   height: 336px;
   border-radius: 46% 54% 58% 42% / 48% 40% 60% 52%;
   background:
-    radial-gradient(circle at 32% 26%, hsl(72 100% 70%), hsl(72 91% 52%) 62%, hsl(76 84% 46%));
+    radial-gradient(circle at 32% 26%, hsl(45 100% 72%), hsl(38 95% 58%) 62%, hsl(30 90% 52%));
   opacity: 0.92;
   filter: saturate(1.02);
   transform: rotate(-9deg);
-  box-shadow: 0 40px 90px hsl(72 91% 48% / 0.3);
+  box-shadow: 0 40px 90px hsl(38 95% 58% / 0.3);
 }
 #nixx-music .nxm-visual::before {
   content: "";
@@ -301,7 +301,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   width: 366px;
   height: 366px;
   border-radius: 50%;
-  border: 1px dashed hsl(267 72% 54% / 0.16);
+  border: 1px dashed hsl(38 95% 58% / 0.16);
   transform: rotate(-9deg);
 }
 #nixx-music .nxm-visual .nxm-phone { position: relative; transform: rotate(-4deg); }
@@ -334,7 +334,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   font-weight: 700;
   line-height: 1.1;
   transform: rotate(8deg);
-  box-shadow: 3px 3px 0 hsl(72 91% 52%);
+  box-shadow: 3px 3px 0 hsl(38 95% 52%);
 }
 #nixx-music .nxm-float-free small { display: block; font-size: 8px; letter-spacing: 0.16em; opacity: 0.85; }
 #nixx-music .nxm-float-ver { bottom: 30px; left: 2px; transform: rotate(-5deg); }
@@ -401,7 +401,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   border-radius: 50%;
   display: grid; place-items: center;
   font-size: 9px; font-weight: 700;
-  background: linear-gradient(135deg, var(--nxm-purple), #d946ef);
+  background: linear-gradient(135deg, var(--nxm-purple), #FE98A3);
   border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
@@ -413,7 +413,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: linear-gradient(150deg, #7b3ff2 0%, #b429e0 44%, #ff5d7e 76%, #ffb45c 100%);
+  background: linear-gradient(150deg, #FAAE2B 0%, #FF8B5E 44%, #FE98A3 76%, #8BD3DD 100%);
   position: relative;
   overflow: hidden;
 }
@@ -484,7 +484,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   margin: 14px 18px 0;
   aspect-ratio: 1;
   border-radius: 18px;
-  background: linear-gradient(145deg, #2a1b57 0%, #7b3ff2 45%, #e04bb5 78%, #ffb45c 100%);
+  background: linear-gradient(145deg, #1A202C 0%, #FAAE2B 45%, #FE98A3 78%, #8BD3DD 100%);
   position: relative;
   box-shadow: 0 16px 30px rgba(0, 0, 0, 0.42);
 }
@@ -520,7 +520,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   border-radius: 50%;
   background: var(--nxm-purple);
   color: #fff;
-  box-shadow: 0 8px 22px hsl(267 72% 54% / 0.5);
+  box-shadow: 0 8px 22px hsl(38 95% 58% / 0.5);
 }
 #nixx-music .nxm-ctrl-main svg { width: 16px; height: 16px; }
 
@@ -530,9 +530,9 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 18% 12%, rgba(201, 242, 74, 0.22), transparent 42%),
-    radial-gradient(circle at 82% 24%, rgba(123, 63, 242, 0.62), transparent 55%),
-    radial-gradient(circle at 50% 88%, rgba(31, 182, 201, 0.4), transparent 60%),
+    radial-gradient(circle at 18% 12%, rgba(254, 152, 163, 0.22), transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(250, 174, 43, 0.55), transparent 55%),
+    radial-gradient(circle at 50% 88%, rgba(139, 211, 221, 0.4), transparent 60%),
     #0d0d16;
   filter: blur(2px);
   transform: scale(1.08);
@@ -655,7 +655,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
 }
 #nixx-music .nxm-features li:hover {
   transform: translateY(-3px);
-  border-color: hsl(267 72% 54% / 0.4);
+  border-color: hsl(38 95% 58% / 0.4);
   box-shadow: 0 14px 30px hsl(233 28% 14% / 0.09);
 }
 #nixx-music .nxm-features li::before {
@@ -664,7 +664,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   width: 9px; height: 9px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--nxm-purple), var(--nxm-lime));
-  box-shadow: 0 0 0 3px hsl(267 72% 54% / 0.10);
+  box-shadow: 0 0 0 3px hsl(38 92% 48% / 0.12);
   margin-top: 5px;
 }
 #nixx-music .nxm-features b { display: block; font-size: 12.5px; letter-spacing: -0.01em; }
@@ -697,7 +697,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   width: 6px; height: 6px;
   border-radius: 50%;
   background: var(--nxm-lime);
-  box-shadow: 0 0 0 2px hsl(72 91% 54% / 0.22);
+  box-shadow: 0 0 0 2px hsl(355 100% 80% / 0.22);
 }
 html.dark #nixx-music .nxm-permalink { background: transparent; }
 html.dark #nixx-music .nxm-permalink b { color: var(--nxm-ink); }
@@ -806,7 +806,7 @@ html.dark #nixx-music .nxm-quote {
 }
 html.dark #nixx-music .nxm-features li:hover,
 html.dark #nixx-music .nxm-quote:hover {
-  border-color: hsl(267 80% 68% / 0.45);
+  border-color: hsl(38 95% 62% / 0.45);
   box-shadow: 0 14px 30px hsl(0 0% 0% / 0.35);
 }
 html.dark #nixx-music .nxm-float {
@@ -823,7 +823,7 @@ html.dark #nixx-music .nxm-float-free {
   background: hsl(47 43% 96%);
   border-color: hsl(47 43% 96%);
   color: hsl(233 28% 14%);
-  box-shadow: 3px 3px 0 hsl(72 91% 52%);
+  box-shadow: 3px 3px 0 hsl(38 95% 52%);
 }
 html.dark #nixx-music .nxm-btn-primary {
   background: hsl(47 43% 96%);
@@ -831,8 +831,8 @@ html.dark #nixx-music .nxm-btn-primary {
   color: hsl(233 28% 14%);
 }
 html.dark #nixx-music .nxm-btn-primary:hover {
-  background: hsl(72 91% 56%);
-  border-color: hsl(72 91% 56%);
+  background: hsl(38 95% 56%);
+  border-color: hsl(38 95% 56%);
   color: hsl(233 28% 14%);
 }
 html.dark #nixx-music .nxm-icon {
@@ -849,7 +849,7 @@ html.dark #nixx-music .nxm-btn-ghost {
 html.dark #nixx-music .nxm-btn-ghost:hover { border-color: var(--nxm-ink); }
 html.dark #nixx-music .nxm-blob {
   opacity: 0.82;
-  box-shadow: 0 40px 100px hsl(72 91% 48% / 0.22);
+  box-shadow: 0 40px 100px hsl(38 95% 58% / 0.22);
 }
 
 

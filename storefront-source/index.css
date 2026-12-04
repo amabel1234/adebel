@@ -65,7 +65,7 @@
   --app-font-display: 'Space Grotesk', sans-serif;
   --app-font-mono: 'Space Grotesk', monospace;
   --radius: 1rem;
-  --primary-border: hsl(266 88% 50%);
+  --primary-border: hsl(38 92% 48%);
   --secondary-border: hsl(187 78% 34%);
   --accent-border: hsl(11 89% 55%);
   --muted-border: hsl(35 26% 79%);
@@ -96,7 +96,7 @@
   --accent-foreground: 226 39% 10%;
   --destructive: 0 70% 60%;
   --destructive-foreground: 226 39% 10%;
-  --primary-border: hsl(266 88% 60%);
+  --primary-border: hsl(38 95% 58%);
   --secondary-border: hsl(187 78% 42%);
   --accent-border: hsl(11 89% 60%);
   --muted-border: hsl(226 25% 26%);

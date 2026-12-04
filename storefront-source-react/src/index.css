@@ -121,7 +121,7 @@
 .button:hover { transform: translateY(-2px); }
 .button:active { transform: translateY(0); }
 .button-primary { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); box-shadow: 4px 4px 0 hsl(var(--foreground)); }
-.button-primary:hover { background: hsl(267 72% 47%); }
+.button-primary:hover { background: hsl(38 92% 42%); }
 .button-ghost { color: hsl(var(--foreground)); background: hsl(var(--card) / .4); border-color: hsl(var(--border)); }
 .button-ghost:hover { background: hsl(var(--muted)); }
 .button-dark { color: hsl(var(--accent-foreground)); background: hsl(var(--foreground)); }
@@ -208,7 +208,7 @@
 .code-num { display: inline-block; width: 28px; color: hsl(233 15% 46%); user-select: none; }
 .code-key { color: hsl(var(--secondary)); }
 .code-fn { color: hsl(var(--accent)); }
-.code-string { color: hsl(267 82% 75%); }
+.code-string { color: hsl(38 95% 65%); }
 .code-comment { color: hsl(47 17% 51%); }
 
 .faq-section { background: hsl(var(--muted)); }

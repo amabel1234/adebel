@@ -78,8 +78,8 @@
   }
 
   function buildSection() {
-    var sizeText = "36,2 MB";
-    var versionText = "v5.3.2";
+    var sizeText = "36,3 MB";
+    var versionText = "v5.3.3";
 
     var section = document.createElement("section");
     section.id = SECTION_ID;
@@ -251,7 +251,7 @@
     var version = String(info.version || "").trim();
     if (version && version.charAt(0) !== "v") version = "v" + version;
     var size = Number(info.sizeMb);
-    var sizeText = Number.isFinite(size) && size > 0 ? String(size).replace(".", ",") + " MB" : "36,2 MB";
+    var sizeText = Number.isFinite(size) && size > 0 ? String(size).replace(".", ",") + " MB" : "36,3 MB";
 
     if (version) setAll(section, "[data-nxm-version]", version);
     if (sizeText) setAll(section, "[data-nxm-size]", sizeText);
@@ -301,8 +301,8 @@
     var existing = document.querySelector(".nxm-detail-backdrop");
     if (existing) existing.remove();
     var info = state.info || {};
-    var ver = String(info.version || "5.3.2");
-    var size = info.sizeMb ? (String(info.sizeMb).replace(".", ",") + " MB") : "36,2 MB";
+    var ver = String(info.version || "5.3.3");
+    var size = info.sizeMb ? (String(info.sizeMb).replace(".", ",") + " MB") : "36,3 MB";
     var android = String(info.minAndroid || "10").replace(/\++$/, "");
     var changelog = Array.isArray(info.changelog) && info.changelog.length ? info.changelog : [
       "Build slim: lebih ringan dan cepat dibuka.",
