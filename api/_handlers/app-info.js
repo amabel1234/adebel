@@ -20,6 +20,7 @@ export const DEFAULT_APP_INFO = {
   downloadUrl: "/api/download",
   iconUrl: "/assets/app/icon.png",
   changelog: [
+    "Kartu Akun: masuk dengan Gmail, YouTube Music, atau mode tamu.",
     "Edit Profil ala Spotify: foto, nama tampilan, username, dan bio.",
     "Notifikasi Telegram premium di Panel Owner: test koneksi, toggle event, dan log.",
     "Build slim: APK jauh lebih kecil dan lebih cepat dibuka.",
