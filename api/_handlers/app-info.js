@@ -14,12 +14,13 @@ const MAX_SCREENSHOTS = 8;
 
 export const DEFAULT_APP_INFO = {
   name: "Nixx Music",
-  version: "5.3.0",
+  version: "5.3.1",
   sizeMb: 36.3,
   minAndroid: "10",
   downloadUrl: "/api/download",
   iconUrl: "/assets/app/icon.png",
   changelog: [
+    "Notifikasi Telegram premium di Panel Owner: test koneksi, toggle event, dan log.",
     "Build slim: APK jauh lebih kecil dan lebih cepat dibuka.",
     "Identitas baru Nixx Music di seluruh tampilan.",
     "Masuk dengan Gmail atau mode tamu.",
@@ -110,6 +111,11 @@ function publicInfo(stored) {
   const merged = { ...DEFAULT_APP_INFO, ...(stored || {}) };
   /* ukuran lama (29,9 / 59,8 / 63 MB) ikut diperbarui ke ukuran APK sekarang */
   if ([29.9, 59.8, 63, 36.2].includes(Number(merged.sizeMb))) merged.sizeMb = DEFAULT_APP_INFO.sizeMb;
+  /* versi lama tetap tampil kalau data CMS belum diperbarui */
+  if (String(merged.version) === "5.3.0") {
+    merged.version = DEFAULT_APP_INFO.version;
+    merged.changelog = DEFAULT_APP_INFO.changelog;
+  }
   const shots = Array.isArray(merged.screenshots) ? merged.screenshots : [];
   return {
     ...merged,
