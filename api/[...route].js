@@ -19,6 +19,21 @@ const routes = {
 
 export default async function handler(req, res) {
   const url = (req.url || "/").split("?")[0].replace(/\/+$/, "") || "/";
+
+  // Streaming addon protocol (manifest / search / stream) lives under /api/addon.
+  if (url === "/api/addon" || url.startsWith("/api/addon/")) {
+    try {
+      const mod = await import("./_handlers/addon.js");
+      return await (mod.default || mod)(req, res);
+    } catch (err) {
+      console.error("Addon route error", url, err);
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.end(JSON.stringify({ error: err?.message || "Addon error" }));
+      return;
+    }
+  }
+
   const loader = routes[url];
   if (!loader) {
     res.statusCode = 404;
