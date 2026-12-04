@@ -5,6 +5,10 @@
     {
       "source": "/raw/:id",
       "destination": "/api/raw?id=:id"
+    },
+    {
+      "source": "/api/addon/:addonPath*",
+      "destination": "/api/addon?addonPath=:addonPath*"
     }
   ],
   "headers": [

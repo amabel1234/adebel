@@ -53,9 +53,11 @@ export default async function handler(req, res) {
     return sendJson(res, 400, { error: "Bad request" }, "no-store");
   }
 
-  const path = url.pathname
-    .replace(/^\/api\/addon/, "")
-    .replace(/\/+$/, "") || "/";
+  const rewritten = url.searchParams.get("addonPath");
+  const rawPath = rewritten != null && rewritten !== ""
+    ? "/" + rewritten
+    : url.pathname.replace(/^\/api\/addon/, "");
+  const path = rawPath.replace(/\/+$/, "") || "/";
   const quality = normalizeQuality(url.searchParams.get("quality"));
 
   try {
