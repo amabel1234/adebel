@@ -342,7 +342,7 @@ html.dark #nixx-music .nxm-meta > span:first-child {
 /* ---------- phone mockup ---------- */
 #nixx-music .nxm-phone {
   width: 232px;
-  aspect-ratio: 9 / 19.4;
+  aspect-ratio: 720 / 1450;
   padding: 8px;
   border-radius: 34px;
   background: linear-gradient(180deg, #191926, #0c0c13);
@@ -382,6 +382,8 @@ html.dark #nixx-music .nxm-meta > span:first-child {
   background: rgba(255, 255, 255, 0.18);
   z-index: 5;
 }
+/* Real screenshots already include the app header, so skip the fake notch. */
+#nixx-music .nxm-screen:has(> img)::before { display: none; }
 #nixx-music .nxm-status {
   display: flex;
   justify-content: space-between;

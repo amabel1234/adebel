@@ -30,7 +30,7 @@
   var PHONE_HOME =
     '<div class="nxm-phone">' +
       '<div class="nxm-screen">' +
-        '<img src="/assets/app/screens/screen-hero.jpg" alt="Tampilan Nixx Music" loading="eager" />' +
+        '<img src="/assets/app/screens/screen-hero.jpg" alt="Nixx Music sedang memutar lagu" loading="eager" />' +
       '</div>' +
     '</div>';
 
@@ -64,9 +64,9 @@
 
   var SLIDES = [
     { url: "/assets/app/screens/screen-1.jpg", caption: "Beranda", note: "Musik siap diputar" },
-    { url: "/assets/app/screens/screen-2.jpg", caption: "Sedang diputar", note: "Kontrol penuh di satu layar" },
-    { url: "/assets/app/screens/screen-3.jpg", caption: "Lirik", note: "Ikut jalan bareng lagu" },
-    { url: "/assets/app/screens/screen-4.jpg", caption: "Koleksi", note: "Playlist dan lagu kamu" }
+    { url: "/assets/app/screens/screen-2.jpg", caption: "Lirik", note: "Ikut jalan bareng lagu" },
+    { url: "/assets/app/screens/screen-3.jpg", caption: "Antrean", note: "Atur lagu berikutnya" },
+    { url: "/assets/app/screens/screen-4.jpg", caption: "Menu lagu", note: "Unduh, mix, dan lainnya" }
   ];
 
   function shotMarkup(shot, index) {
