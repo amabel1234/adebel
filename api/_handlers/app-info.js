@@ -31,10 +31,10 @@ export const DEFAULT_APP_INFO = {
     "Perbaikan lirik sinkron dan tampilan baris aktif.",
   ],
   screenshots: [
-    { id: "default-1", caption: "Beranda", note: "Musik siap diputar", url: "/assets/app/screens/screen-1.jpg" },
-    { id: "default-2", caption: "Lirik", note: "Ikut jalan bareng lagu", url: "/assets/app/screens/screen-2.jpg" },
-    { id: "default-3", caption: "Antrean", note: "Atur lagu berikutnya", url: "/assets/app/screens/screen-3.jpg" },
-    { id: "default-4", caption: "Menu lagu", note: "Unduh, mix, dan lainnya", url: "/assets/app/screens/screen-4.jpg" },
+    { id: "default-1", caption: "Beranda", note: "Musik siap diputar", url: "/assets/app/screens/screen-1.jpg?v=20261205c" },
+    { id: "default-2", caption: "Lirik", note: "Ikut jalan bareng lagu", url: "/assets/app/screens/screen-2.jpg?v=20261205c" },
+    { id: "default-3", caption: "Antrean", note: "Atur lagu berikutnya", url: "/assets/app/screens/screen-3.jpg?v=20261205c" },
+    { id: "default-4", caption: "Menu lagu", note: "Unduh, mix, dan lainnya", url: "/assets/app/screens/screen-4.jpg?v=20261205c" },
   ],
   updatedAt: null,
 };
