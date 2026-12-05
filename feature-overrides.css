@@ -578,3 +578,111 @@ html.dark .nixx-donate-inner::before{
 /* seksi kontak (latar amber): teks tombol dibuat gelap agar kontras */
 .contact-number button{color:hsl(222 47% 11% / .82)}
 .contact-action{color:hsl(222 47% 11%);border-color:hsl(222 47% 11%)}
+
+/* ============================================================
+   PWA prompt + product detail link + testimonials
+   ============================================================ */
+.nixx-pwa-toast{
+  position:fixed;left:16px;right:16px;bottom:16px;z-index:1200;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:13px 16px;border-radius:16px;
+  background:hsl(var(--foreground));color:hsl(var(--background));
+  box-shadow:0 18px 44px rgba(0,0,0,.28);
+  font-size:13px;line-height:1.4;
+}
+.nixx-pwa-toast-text{font-weight:600}
+.nixx-pwa-toast-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.nixx-pwa-toast-action{
+  border:0;border-radius:10px;padding:8px 13px;cursor:pointer;
+  background:hsl(var(--primary));color:hsl(var(--primary-foreground));
+  font:inherit;font-weight:700;
+}
+.nixx-pwa-toast-close{
+  border:0;background:transparent;color:inherit;opacity:.6;
+  font-size:20px;line-height:1;cursor:pointer;padding:2px 4px;
+}
+.nixx-pwa-toast-close:hover{opacity:1}
+
+.nixx-install-hint{
+  position:fixed;left:16px;right:16px;bottom:16px;z-index:1190;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 14px;border-radius:16px;
+  background:hsl(var(--card));color:hsl(var(--foreground));
+  border:1px solid hsl(var(--border));
+  box-shadow:0 16px 40px rgba(0,0,0,.18);
+  font-size:13px;line-height:1.35;
+}
+.nixx-install-copy{display:flex;flex-direction:column;gap:2px}
+.nixx-install-copy b{font-weight:700}
+.nixx-install-copy span{color:hsl(var(--muted-foreground));font-size:12px}
+.nixx-install-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.nixx-install-yes{
+  border:0;border-radius:10px;padding:8px 14px;cursor:pointer;
+  background:hsl(var(--primary));color:hsl(var(--primary-foreground));
+  font:inherit;font-weight:700;
+}
+.nixx-install-no{
+  border:0;background:transparent;color:hsl(var(--muted-foreground));
+  font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;
+}
+
+/* Tautan detail di kartu produk VVIP */
+.nixx-card-detail-link{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:10px;font-size:12px;font-weight:700;
+  color:hsl(var(--primary));text-decoration:none;
+  letter-spacing:.02em;
+}
+.nixx-card-detail-link:hover{text-decoration:underline}
+.nixx-card-detail-link svg{width:13px;height:13px}
+
+/* Seksi testimoni */
+.nixx-testimonials{
+  max-width:1120px;margin:0 auto;padding:72px 22px;
+}
+.nixx-testimonials-head{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+  gap:14px;margin-bottom:28px;
+}
+.nixx-testimonials-head .feature-eyebrow{margin-bottom:10px}
+.nixx-testimonials-head h2{
+  margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.03em;
+  color:hsl(var(--foreground));
+}
+.nixx-testimonials-head p{margin:8px 0 0;max-width:46ch;color:hsl(var(--muted-foreground));font-size:14px;line-height:1.6}
+.nixx-testimonials-count{
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));
+  border-radius:999px;padding:8px 13px;white-space:nowrap;
+}
+.nixx-testimonials-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;
+}
+.nixx-testimonial{
+  display:flex;flex-direction:column;gap:14px;
+  padding:22px;border-radius:20px;
+  background:hsl(var(--card));border:1px solid hsl(var(--border));
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset;
+}
+.nixx-testimonial-stars{display:flex;gap:3px;color:hsl(var(--primary))}
+.nixx-testimonial-stars svg{width:15px;height:15px}
+.nixx-testimonial-quote{
+  margin:0;font-size:14px;line-height:1.7;color:hsl(var(--foreground));
+  flex:1;
+}
+.nixx-testimonial-person{display:flex;align-items:center;gap:11px}
+.nixx-testimonial-avatar{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;font-weight:800;font-size:15px;
+  background:hsl(var(--primary));color:hsl(var(--primary-foreground));
+}
+.nixx-testimonial-person b{display:block;font-size:13px;color:hsl(var(--foreground))}
+.nixx-testimonial-person span{display:block;font-size:11px;color:hsl(var(--muted-foreground))}
+.nixx-testimonials-empty{
+  padding:26px;border-radius:18px;border:1px dashed hsl(var(--border));
+  color:hsl(var(--muted-foreground));font-size:14px;
+}
+@media (max-width:640px){
+  .nixx-pwa-toast,.nixx-install-hint{left:10px;right:10px;bottom:10px}
+  .nixx-testimonials{padding:56px 18px}
+}

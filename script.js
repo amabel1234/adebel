@@ -80,9 +80,9 @@ const PRODUCTS = [
 ];
 
 const PROMO_IMAGES = [
-  { src: "./assets/products/nixx-vip-01.png", title: "NIXX VIP / Showcase 01" },
+  { src: "./assets/products/nixx-vip-01.jpg", title: "NIXX VIP / Showcase 01" },
   { src: "./assets/products/nixx-vip-02.jpg", title: "NIXX VIP / Showcase 02" },
-  { src: "./assets/products/nixx-vip-03.png", title: "NIXX VIP / Showcase 03" },
+  { src: "./assets/products/nixx-vip-03.jpg", title: "NIXX VIP / Showcase 03" },
   { src: "./assets/products/nixx-vip-04.jpg", title: "NIXX VIP / Showcase 04" },
 ];
 

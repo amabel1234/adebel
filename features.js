@@ -290,7 +290,7 @@
   const waitForProducts=()=>new Promise(resolve=>{const pick=()=>document.querySelector(".products-section")||document.querySelector('section[id="produk"]');if(pick())return resolve(pick());const observer=new MutationObserver(()=>{const el=pick();if(el){observer.disconnect();resolve(el);}});observer.observe(document.documentElement,{childList:true,subtree:true});setTimeout(()=>{observer.disconnect();resolve(pick());},12000);});
   async function ensureSection(){if(section?.isConnected)return section;const anchor=await waitForProducts();if(!anchor)return null;section=document.createElement("section");section.id="nixx-script-store";section.className="nixx-script-section nixx-script-products-top";section.dataset.nixxScriptStore="true";section.innerHTML=`<div class="nixx-script-inner"><div class="nixx-script-head"><div><span class="feature-eyebrow">PRODUK SCRIPT NIXXTEAM</span><h2>Produk Script.</h2><p>Script pilihan yang tampil otomatis di sini, lengkap dengan cover, harga, versi, dan detail produk.</p></div><span class="nixx-script-count">0 PRODUK</span></div><div class="nixx-script-grid"></div></div>`;anchor.insertAdjacentElement("beforebegin",section);return section;}
   function openDetail(product){document.querySelector("#nixxScriptProductModal")?.remove();const img=safeUrl(product.imageUrl);const features=Array.isArray(product.features)?product.features:[];const modal=document.createElement("div");modal.id="nixxScriptProductModal";modal.className="nixx-script-modal";modal.innerHTML=`<div class="nixx-script-modal-backdrop"></div><div class="nixx-script-modal-box"><button class="nixx-script-close" type="button">×</button>${img?`<img class="nixx-script-modal-cover" src="${esc(img)}" alt="${esc(product.title)}">`:''}<div class="nixx-script-modal-body"><span class="nixx-script-category">${esc(product.badge||product.category||"SCRIPT ROBLOX")}</span><h2>${esc(product.title)}</h2><strong class="nixx-script-modal-price">${esc(product.price)}</strong><p>${esc(product.description||"")}</p>${features.length?`<h3>Isi produk</h3><ul class="nixx-script-detail-list">${features.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:''}<div class="nixx-script-detail-meta"><span>Versi<b>${esc(product.version||"Latest")}</b></span><span>Kategori<b>${esc(product.category||"Script Roblox")}</b></span></div><div class="nixx-script-detail-actions"><a class="button button-primary" href="${esc(safeUrl(product.orderUrl)||`https://wa.me/6283182791150?text=${encodeURIComponent(`Halo Nixx, saya mau order ${product.title} (${product.price}).`)}`)}" target="_blank" rel="noopener noreferrer">${esc(product.orderLabel||"Order Sekarang")} ↗</a>${safeUrl(product.scriptUrl)?`<a class="button" href="${esc(safeUrl(product.scriptUrl))}" target="_blank" rel="noopener noreferrer">Lihat SC ↗</a>`:''}</div></div></div>`;document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector(".nixx-script-close").onclick=close;modal.querySelector(".nixx-script-modal-backdrop").onclick=close;}
-  function render(){if(!section)return;section.hidden=!items.length;if(!items.length)return;section.querySelector(".nixx-script-count").textContent=`${items.length} PRODUK`;const grid=section.querySelector(".nixx-script-grid");grid.innerHTML=items.map((p,i)=>{const img=safeUrl(p.imageUrl);const feats=Array.isArray(p.features)?p.features:[];return `<article class="nixx-script-card ${p.featured?'is-featured':''}" data-index="${i}"><div class="nixx-script-media">${img?`<img class="nixx-script-cover" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy">`:'<div class="nixx-script-cover nixx-script-cover-empty">NIXXTEAM</div>'}${p.featured?'<span class="nixx-featured">UNGGULAN</span>':''}</div><div class="nixx-script-body"><span class="nixx-script-category">${esc(p.badge||p.category||"SCRIPT ROBLOX")}</span><h3>${esc(p.title)}</h3><strong class="nixx-script-price">${esc(p.price)}</strong><p>${esc(p.description||"")}</p><div class="nixx-script-meta"><span>${esc(p.version||"Latest")}</span><span>${feats.length} FITUR</span></div><div class="nixx-script-actions"><button class="button nixx-detail-button" type="button">Lihat Detail</button><a class="button button-primary" href="${esc(safeUrl(p.orderUrl)||`https://wa.me/6283182791150?text=${encodeURIComponent(`Halo Nixx, saya mau order ${p.title} (${p.price}).`)}`)}" target="_blank" rel="noopener noreferrer">${esc(p.orderLabel||"Order Sekarang")} ↗</a></div></div></article>`;}).join("");grid.querySelectorAll(".nixx-detail-button").forEach(btn=>btn.addEventListener("click",()=>openDetail(items[Number(btn.closest(".nixx-script-card").dataset.index)])));}
+  function render(){if(!section)return;section.hidden=!items.length;if(!items.length)return;section.querySelector(".nixx-script-count").textContent=`${items.length} PRODUK`;const grid=section.querySelector(".nixx-script-grid");grid.innerHTML=items.map((p,i)=>{const img=safeUrl(p.imageUrl);const feats=Array.isArray(p.features)?p.features:[];return `<article class="nixx-script-card ${p.featured?'is-featured':''}" data-index="${i}"><div class="nixx-script-media">${img?`<img class="nixx-script-cover" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy">`:'<div class="nixx-script-cover nixx-script-cover-empty">NIXXTEAM</div>'}${p.featured?'<span class="nixx-featured">UNGGULAN</span>':''}</div><div class="nixx-script-body"><span class="nixx-script-category">${esc(p.badge||p.category||"SCRIPT ROBLOX")}</span><h3>${esc(p.title)}</h3><strong class="nixx-script-price">${esc(p.price)}</strong><p>${esc(p.description||"")}</p><div class="nixx-script-meta"><span>${esc(p.version||"Latest")}</span><span>${feats.length} FITUR</span></div><div class="nixx-script-actions"><a class="button nixx-detail-button" href="/produk?id=${encodeURIComponent(p.id)}">Lihat Detail</a><a class="button button-primary" href="${esc(safeUrl(p.orderUrl)||`https://wa.me/6283182791150?text=${encodeURIComponent(`Halo Nixx, saya mau order ${p.title} (${p.price}).`)}`)}" target="_blank" rel="noopener noreferrer">${esc(p.orderLabel||"Order Sekarang")} ↗</a></div></div></article>`;}).join("");}
   async function load(){if(loading)return;loading=true;try{if(!section)await ensureSection();const r=await fetch(`/api/scripts?ts=${Date.now()}`,{cache:"no-store"});if(!r.ok)return;const d=await r.json();items=uniqueProducts(d.scripts);render();}catch(_){}finally{loading=false;}}
   window.addEventListener("nixx:script-published",()=>load());load();setInterval(load,8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
 })();
@@ -553,4 +553,133 @@
 
   function init(){compactReseller();addThemeToggle();buildSidebar();buildDonation();addDeterrents();buildMusicPlayer();}
   const observer=new MutationObserver(init); observer.observe(document.body,{childList:true,subtree:true}); init();
+})();
+
+/* ============================================================
+   Nixx enhancements: product detail links + live testimonials
+   ============================================================ */
+(function initNixxEnhancements() {
+  "use strict";
+
+  var esc = function (v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>';
+
+  /* --- Tautan "Lihat detail" pada kartu produk VVIP --- */
+  function decorateProductCards() {
+    var cards = document.querySelectorAll(".product-card");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.getAttribute("data-nixx-detail")) continue;
+      var testid = card.getAttribute("data-testid") || "";
+      var match = testid.match(/card-product-([A-Za-z0-9]+)/);
+      var key = match ? match[1] : String(i + 1).padStart(2, "0");
+      var anchor = document.createElement("a");
+      anchor.className = "nixx-card-detail-link";
+      anchor.href = "/produk?key=" + encodeURIComponent(key);
+      anchor.innerHTML = "Lihat detail " + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      var detail = card.querySelector(".product-detail");
+      if (detail) detail.insertAdjacentElement("afterend", anchor);
+      else card.appendChild(anchor);
+      card.setAttribute("data-nixx-detail", "1");
+    }
+  }
+
+  /* --- Seksi testimoni dari Owner Panel --- */
+  var testiSection = null;
+  var lastTestimonials = [];
+
+  function placeSection() {
+    var anchor =
+      document.querySelector("#faq") ||
+      document.querySelector(".contact-section") ||
+      document.querySelector("footer");
+    if (testiSection && testiSection.isConnected) {
+      if (anchor && anchor.parentNode && testiSection.nextElementSibling !== anchor) {
+        anchor.parentNode.insertBefore(testiSection, anchor);
+      }
+      return testiSection;
+    }
+    var section = document.createElement("section");
+    section.id = "nixx-testimonials";
+    section.className = "nixx-testimonials";
+    section.setAttribute("data-nixx-testimonials", "true");
+    section.hidden = true;
+    section.innerHTML =
+      '<div class="nixx-testimonials-head">' +
+        '<div><span class="feature-eyebrow">KATA PEMBELI</span><h2>Kata mereka yang sudah coba.</h2>' +
+        '<p>Ulasan asli dari pembeli VVIP Key dan script NixxTeam.</p></div>' +
+        '<span class="nixx-testimonials-count" data-testi-count>0 ULASAN</span>' +
+      "</div>" +
+      '<div class="nixx-testimonials-grid" data-testi-grid></div>';
+
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(section, anchor);
+    else {
+      var main = document.querySelector("#root") || document.querySelector("main") || document.body;
+      main.appendChild(section);
+    }
+    testiSection = section;
+    return section;
+  }
+
+  function renderTestimonials(list) {
+    var section = placeSection();
+    if (!section) return;
+    lastTestimonials = Array.isArray(list) ? list : [];
+    var grid = section.querySelector("[data-testi-grid]");
+    var count = section.querySelector("[data-testi-count]");
+    var items = Array.isArray(list) ? list.slice(0, 12) : [];
+    if (!items.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    if (count) count.textContent = items.length + " ULASAN";
+    grid.innerHTML = items.map(function (item) {
+      var rating = Math.min(5, Math.max(1, Math.round(Number(item.rating) || 5)));
+      var stars = "";
+      for (var s = 0; s < rating; s++) stars += starSvg;
+      var initial = String(item.name || "N").trim().charAt(0).toUpperCase() || "N";
+      return (
+        '<article class="nixx-testimonial">' +
+          '<div class="nixx-testimonial-stars" aria-label="' + rating + ' dari 5">' + stars + "</div>" +
+          '<p class="nixx-testimonial-quote">&ldquo;' + esc(item.message) + '&rdquo;</p>' +
+          '<div class="nixx-testimonial-person">' +
+            '<span class="nixx-testimonial-avatar" aria-hidden="true">' + esc(initial) + "</span>" +
+            "<div><b>" + esc(item.name) + "</b><span>" + esc(item.role || "Pembeli Nixx") + "</span></div>" +
+          "</div>" +
+        "</article>"
+      );
+    }).join("");
+  }
+
+  function loadTestimonials() {
+    fetch("/api/testimonials?ts=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        renderTestimonials(data.testimonials);
+      })
+      .catch(function () {});
+  }
+
+  function tick() {
+    decorateProductCards();
+    var section = placeSection();
+    if (section && lastTestimonials.length) {
+      var grid = section.querySelector("[data-testi-grid]");
+      if (grid && !grid.querySelector(".nixx-testimonial")) renderTestimonials(lastTestimonials);
+    }
+  }
+
+  var observer = new MutationObserver(tick);
+  observer.observe(document.body, { childList: true, subtree: true });
+  tick();
+  loadTestimonials();
+  setInterval(loadTestimonials, 30000);
+  window.addEventListener("nixx:testimonials-updated", loadTestimonials);
 })();

@@ -291,6 +291,7 @@
         <button data-page="scripts">▣ Script Products</button>
         <button data-page="app">◈ Nixx Music App</button>
         <button data-page="announcement">◉ Announcement</button>
+        <button data-page="testimonials">✎ Testimoni</button>
         <button data-page="settings">⚙ Settings</button>
       </nav>
       <div class="admin-side-bottom"><button class="button button-danger button-full" id="logoutBtn" type="button">Logout</button></div>
@@ -397,6 +398,28 @@
 
       <section id="page-announcement" class="admin-page">
         <article class="admin-card"><span class="tag">SITE CONTROL</span><h2>Announcement</h2><p class="admin-muted">Atur banner pengumuman yang tampil di storefront dan halaman promosi.</p><form id="announcementForm" class="form-grid" style="margin-top:16px"><div class="form-field full"><label for="announcementText">Pesan</label><input id="announcementText" maxlength="300" placeholder="Maintenance malam ini..."></div><div class="form-field"><label for="announcementType">Tipe</label><select id="announcementType"><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="danger">Danger</option></select></div><div class="form-field" style="align-content:end"><label class="check-row"><input id="announcementEnabled" type="checkbox"> Aktifkan banner</label></div><div class="form-field full"><button class="button button-primary button-full" type="submit">Simpan Announcement</button></div></form><p id="announcementStatus" class="admin-muted" style="margin-top:10px"></p></article>
+      </section>
+
+      <section id="page-testimonials" class="admin-page">
+        <div class="admin-stack">
+          <article class="admin-card">
+            <span class="tag">TESTIMONI</span><h2>Tambah / Edit Testimoni</h2>
+            <p class="admin-muted">Ulasan yang kamu simpan di sini tampil otomatis di storefront pada seksi "Kata mereka yang sudah coba".</p>
+            <form id="testimonialForm" class="form-grid" style="margin-top:16px">
+              <input id="testimonialId" type="hidden">
+              <div class="form-field"><label for="testimonialName">Nama</label><input id="testimonialName" maxlength="40" placeholder="Contoh: Rizky" required></div>
+              <div class="form-field"><label for="testimonialRole">Keterangan</label><input id="testimonialRole" maxlength="40" placeholder="Pembeli VVIP 30 Hari"></div>
+              <div class="form-field"><label for="testimonialRating">Bintang</label><select id="testimonialRating"><option value="5" selected>5 bintang</option><option value="4">4 bintang</option><option value="3">3 bintang</option><option value="2">2 bintang</option><option value="1">1 bintang</option></select></div>
+              <div class="form-field full"><label for="testimonialMessage">Isi testimoni</label><textarea id="testimonialMessage" rows="4" maxlength="400" placeholder="Prosesnya cepat, owner ramah..." required></textarea></div>
+              <div class="form-field full"><div class="form-actions"><button id="testimonialSubmit" class="button button-primary" type="submit">Simpan Testimoni</button><button id="cancelTestimonialEdit" class="button button-secondary hidden" type="button">Batal Edit</button></div></div>
+            </form>
+            <p id="testimonialStatus" class="admin-muted" style="margin-top:10px"></p>
+          </article>
+          <article class="admin-card">
+            <div class="admin-topbar" style="margin-bottom:0"><div><span class="tag">PUBLISHED</span><h2>Testimoni Tayang</h2></div><button class="button" id="refreshTestimonials" type="button">↻ Refresh</button></div>
+            <div id="testimonialList" class="license-list" style="margin-top:15px"><div class="item-card">Belum memuat testimoni.</div></div>
+          </article>
+        </div>
       </section>
 
       <section id="page-settings" class="admin-page">

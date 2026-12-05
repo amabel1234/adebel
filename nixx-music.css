@@ -1109,3 +1109,31 @@ html.dark .nxm-detail{box-shadow:0 24px 60px rgba(0,0,0,.45)}
 @media (max-width: 800px){
   #nixx-music .nxm-faq{grid-template-columns:1fr;gap:14px}
 }
+
+/* Banner pembaruan APK */
+.nxm-update-banner{
+  position:fixed;left:16px;right:16px;bottom:16px;z-index:1300;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:13px 16px;border-radius:16px;
+  background:var(--nxm-purple);color:hsl(222 47% 11%);
+  box-shadow:0 18px 44px rgba(0,0,0,.28);
+  font-family:var(--nxm-sans);
+  font-size:13px;line-height:1.4;
+}
+.nxm-update-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nxm-update-copy b{font-weight:800}
+.nxm-update-copy span{font-size:12px;opacity:.78}
+.nxm-update-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.nxm-update-download{
+  border:0;border-radius:10px;padding:8px 14px;cursor:pointer;
+  background:hsl(222 47% 11%);color:hsl(47 43% 96%);
+  font:inherit;font-weight:700;text-decoration:none;
+}
+.nxm-update-dismiss{
+  border:0;background:transparent;color:hsl(222 47% 11%);
+  font-size:20px;line-height:1;cursor:pointer;padding:2px 6px;opacity:.6;
+}
+.nxm-update-dismiss:hover{opacity:1}
+@media (max-width:640px){
+  .nxm-update-banner{left:10px;right:10px;bottom:10px}
+}

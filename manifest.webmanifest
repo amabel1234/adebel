@@ -1,0 +1,48 @@
+{
+  "name": "Nixx Store",
+  "short_name": "Nixx",
+  "description": "Nixx Music APK, VVIP Key, dan script Roblox pilihan. Akses digital dengan dukungan langsung owner.",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0a09",
+  "theme_color": "#f7f3e8",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["shopping", "entertainment"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nixx Music",
+      "short_name": "Music",
+      "url": "/nixmusic",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Produk VVIP",
+      "short_name": "Produk",
+      "url": "/#products",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

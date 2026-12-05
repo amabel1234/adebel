@@ -293,8 +293,47 @@
         if (data.app) state.info = data.app;
         if (data.downloads != null) state.downloads = Number(data.downloads || 0);
         paint();
+        maybeShowUpdate(data.app);
       })
       .catch(function () { /* pakai konten bawaan */ });
+  }
+
+  // Banner "versi baru" untuk APK — dibandingkan dengan versi yang terakhir dilihat.
+  function maybeShowUpdate(info) {
+    if (!info) return;
+    var version = String(info.version || "").trim();
+    if (!version) return;
+    var KEY = "nixx:seen-apk-version";
+    var seen = null;
+    try { seen = localStorage.getItem(KEY); } catch (e) {}
+    if (!seen) {
+      try { localStorage.setItem(KEY, version); } catch (e) {}
+      return;
+    }
+    if (seen === version) return;
+    if (document.querySelector("[data-nxm-update]")) return;
+
+    var size = Number(info.sizeMb);
+    var sizeText = Number.isFinite(size) && size > 0 ? String(size).replace(".", ",") + " MB" : "";
+    var bar = document.createElement("div");
+    bar.className = "nxm-update-banner";
+    bar.setAttribute("data-nxm-update", "true");
+    bar.setAttribute("role", "status");
+    bar.innerHTML =
+      '<div class="nxm-update-copy"><b>Nixx Music v' + version.replace(/^v/, "") + ' tersedia</b>' +
+      '<span>' + (sizeText ? "Ukuran " + sizeText + " · " : "") + 'perbarui sekarang.</span></div>' +
+      '<div class="nxm-update-actions">' +
+      '<a class="nxm-update-download" href="/api/download">Unduh</a>' +
+      '<button type="button" class="nxm-update-dismiss" aria-label="Tutup">×</button>' +
+      "</div>";
+    document.body.appendChild(bar);
+    bar.querySelector(".nxm-update-download").addEventListener("click", function () {
+      try { localStorage.setItem(KEY, version); } catch (e) {}
+    });
+    bar.querySelector(".nxm-update-dismiss").addEventListener("click", function () {
+      try { localStorage.setItem(KEY, version); } catch (e) {}
+      bar.remove();
+    });
   }
 
   function openAppDetail() {
