@@ -241,20 +241,27 @@
   }
 
 
+  let announcementReady = false;
+
   async function insertAnnouncement() {
-    if (document.querySelector("[data-nixx-announcement]")) return;
+    if (announcementReady || document.querySelector("[data-nixx-announcement]")) return;
+    announcementReady = true;
     try {
-      const response = await fetch("/api/announcement", { cache: "no-store" });
+      const response = await fetch("/api/announcement?ts=" + Date.now(), { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json();
       const a = data.announcement;
       if (!a?.enabled || !a.text) return;
+      if (document.querySelector("[data-nixx-announcement]")) return;
       const banner = document.createElement("div");
       banner.dataset.nixxAnnouncement = "true";
-      banner.className = `nixx-announcement nixx-announcement-${escapeHtml(a.type || "info")}`;
-      banner.innerHTML = `<div class="nixx-announcement-inner"><span class="nixx-announcement-dot"></span><strong>NIXX NEWS</strong><span>${escapeHtml(a.text)}</span></div>`;
+      banner.className = `nixx-announcement nixx-announcement-${(a.type || "info").replace(/[^a-z]/g, "")}`;
+      banner.innerHTML = `<div class="nixx-announcement-inner"><span class="nixx-announcement-dot" aria-hidden="true"></span><p class="nixx-announcement-copy"><span class="nixx-announcement-label">Info terbaru</span><span class="nixx-announcement-text">${escapeHtml(a.text)}</span></p></div>`;
       document.body.prepend(banner);
-    } catch (_) {}
+    } catch (_) {
+      // biar bisa dicoba lagi kalau request gagal
+      announcementReady = false;
+    }
   }
 
   function init() {

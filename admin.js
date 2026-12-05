@@ -17,7 +17,7 @@ function showLogin(show=true){ $("#loginScreen").classList.toggle("hidden", !sho
 async function verifyAdmin(token){ const r = await fetch(`${API_BASE}/api/role`, {headers:{Authorization:`Bearer ${token}`},cache:"no-store"}); const data = await apiJson(r); if(data.role !== "admin") throw new Error("Token bukan ADMIN_TOKEN."); return data; }
 
 async function boot(){ const token=getToken(); if(!token){showLogin(true);return;} try{ const data=await verifyAdmin(token); enterAdmin(data.role); }catch(error){ clearToken(); showLogin(true); $("#loginError").textContent=error.message || "Token tidak valid."; } }
-function enterAdmin(role){ currentRole=role; showLogin(false); $("#roleBadge").textContent=String(role).toUpperCase(); $("#settingsRole").textContent=String(role).toUpperCase(); loadDashboard(); loadLicenses(); loadScripts(); loadAppInfo(); loadAnnouncement(); loadTestimonials(); }
+function enterAdmin(role){ currentRole=role; showLogin(false); $("#roleBadge").textContent=String(role).toUpperCase(); $("#settingsRole").textContent=String(role).toUpperCase(); loadDashboard(); }
 
 $("#loginForm")?.addEventListener("submit", async e=>{ e.preventDefault(); const token=$("#loginToken").value.trim(); if(!token) return; const btn=e.currentTarget.querySelector("button"); $("#loginError").textContent="Memeriksa token..."; btn.disabled=true; try{ const data=await verifyAdmin(token); setToken(token); $("#loginToken").value=""; $("#loginError").textContent=""; enterAdmin(data.role); }catch(error){ $("#loginError").textContent=error.message || "Token invalid."; }finally{btn.disabled=false;} });
 $("#logoutBtn")?.addEventListener("click",()=>{clearToken();currentRole=null;showLogin(true);$("#loginToken").value="";$("#loginError").textContent="";});
