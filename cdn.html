@@ -352,6 +352,7 @@
             </span>
           </label>
 
+          <div class="cf-turnstile" id="cdTurnstile" data-sitekey="0x4AAAAAAGi_aaGo42z1bOCM" data-theme="light" data-callback="onNixxTurnstile" data-expired-callback="onNixxTurnstileExpired" data-error-callback="onNixxTurnstileError"></div>
           <button type="button" class="upload" id="cdUpload" disabled>Upload &amp; dapatkan link</button>
           <p class="status" id="cdStatus" aria-live="polite">Pilih gambar dulu untuk mulai.</p>
         </div>
@@ -395,6 +396,8 @@
         <div class="check-bar" aria-hidden="true"><i id="cdCheckBar"></i></div>
       </div>
     </div>
-    <script defer src="/cdn.js?v=20261206c"></script>
+    <script>window.onNixxTurnstile=function(t){window.__nixxTurnstileToken=t||""};window.onNixxTurnstileExpired=function(){window.__nixxTurnstileToken=""};window.onNixxTurnstileError=function(){window.__nixxTurnstileToken=""};</script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script defer src="/cdn.js?v=20261206d"></script>
   </body>
 </html>

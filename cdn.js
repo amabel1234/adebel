@@ -30,7 +30,13 @@
 
   var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
-  var state = { prepared: null, previewUrl: "", busy: false, server: 1 };
+  var state = { prepared: null, previewUrl: "", busy: false, server: 1, turnstileToken: "" };
+  window.onNixxTurnstile = function(token){ state.turnstileToken = String(token || ""); window.__nixxTurnstileToken = state.turnstileToken; };
+  window.onNixxTurnstileExpired = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; };
+  window.onNixxTurnstileError = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; };
+  // pick up token if callback fired before this script loaded
+  if (window.__nixxTurnstileToken) state.turnstileToken = String(window.__nixxTurnstileToken);
+  function resetTurnstile(){ state.turnstileToken = ""; try { if (window.turnstile) window.turnstile.reset(); } catch(e) {} }
 
   function setStatus(text, kind) {
     STATUS.textContent = text;
@@ -263,7 +269,7 @@
       var response = await fetch("/api/image-upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days }),
+        body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days, turnstileToken: state.turnstileToken }),
       });
 
       var data = await response.json().catch(function () { return null; });
@@ -401,7 +407,14 @@
     if (state.busy || gateBusy) return;
     gateBusy = true;
     try { await runVerification(); } finally { gateBusy = false; }
+    var hasTurnstile = !!(document.getElementById('cdTurnstile') && window.turnstile);
+    if (hasTurnstile && !state.turnstileToken) {
+      setStatus("Selesaikan verifikasi keamanan dulu (centang Turnstile).", "err");
+      try { window.turnstile.reset(); } catch(e) {}
+      return;
+    }
     await upload();
+    resetTurnstile();
   });
 
   COPY.addEventListener("click", function () {

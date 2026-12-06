@@ -5,6 +5,7 @@ import { allowCors, body, json } from "../_lib/http.js";
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || "";
 const SITE = (process.env.SITE_ORIGIN || "https://www.nixx.lol").replace(/\/+$/, "");
 
 const MAX_BYTES = 2_800_000;
@@ -88,6 +89,34 @@ function clientIp(req) {
   return first || String(req.headers["x-real-ip"] || "unknown");
 }
 
+async function verifyTurnstile(token, ip) {
+  if (!TURNSTILE_SECRET) return { ok: true, skipped: true };
+  if (!token) return { ok: false, message: "Verifikasi keamanan wajib diselesaikan." };
+  try {
+    const body = new URLSearchParams();
+    body.set("secret", TURNSTILE_SECRET);
+    body.set("response", token);
+    if (ip && ip !== "unknown") body.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    const data = await r.json().catch(() => null);
+    if (!data || !data.success) {
+      return { ok: false, message: "Verifikasi keamanan gagal. Coba lagi." };
+    }
+    const host = String(data.hostname || "").toLowerCase();
+    if (host && !/(^|\.)nixx\.lol$/.test(host) && host !== "localhost") {
+      return { ok: false, message: "Verifikasi keamanan tidak valid untuk domain ini." };
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("turnstile verify:", e);
+    return { ok: false, message: "Gagal memverifikasi keamanan. Coba lagi." };
+  }
+}
+
 export default async function handler(req, res) {
   allowCors(res);
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -115,6 +144,11 @@ export default async function handler(req, res) {
     payload = await body(req);
   } catch {
     return json(res, 400, { ok: false, message: "Data upload tidak valid." });
+  }
+
+  const turnstile = await verifyTurnstile(String(payload?.turnstileToken || ""), clientIp(req));
+  if (!turnstile.ok) {
+    return json(res, 403, { ok: false, message: turnstile.message || "Verifikasi keamanan gagal." });
   }
 
   const raw = String(payload?.imageBase64 || "");
