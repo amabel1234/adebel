@@ -409,11 +409,9 @@
     if (state.busy || gateBusy) return;
     gateBusy = true;
     try { await runVerification(); } finally { gateBusy = false; }
-    var hasTurnstile = !!(document.getElementById('cdTurnstile') && window.turnstile);
-    if (hasTurnstile && !state.turnstileToken) {
-      setStatus("Selesaikan verifikasi keamanan dulu (centang Turnstile).", "err");
+    // If Turnstile widget produced a token, send it. If not, continue anyway (server decides).
+    if (window.turnstile && !state.turnstileToken) {
       try { window.turnstile.reset(); } catch(e) {}
-      return;
     }
     await upload();
     resetTurnstile();
