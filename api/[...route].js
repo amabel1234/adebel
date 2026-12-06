@@ -4,6 +4,7 @@ const routes = {
   "/api/app-asset": () => import("./_handlers/app-asset.js"),
   "/api/app-info": () => import("./_handlers/app-info.js"),
   "/api/download": () => import("./_handlers/download.js"),
+  "/api/features": () => import("./_handlers/features.js"),
   "/api/health": () => import("./_handlers/health.js"),
   "/api/image": () => import("./_handlers/image.js"),
   "/api/image-upload": () => import("./_handlers/image-upload.js"),

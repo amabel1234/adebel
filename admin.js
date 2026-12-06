@@ -22,7 +22,7 @@ function enterAdmin(role){ currentRole=role; showLogin(false); $("#roleBadge").t
 $("#loginForm")?.addEventListener("submit", async e=>{ e.preventDefault(); const token=$("#loginToken").value.trim(); if(!token) return; const btn=e.currentTarget.querySelector("button"); $("#loginError").textContent="Memeriksa token..."; btn.disabled=true; try{ const data=await verifyAdmin(token); setToken(token); $("#loginToken").value=""; $("#loginError").textContent=""; enterAdmin(data.role); }catch(error){ $("#loginError").textContent=error.message || "Token invalid."; }finally{btn.disabled=false;} });
 $("#logoutBtn")?.addEventListener("click",()=>{clearToken();currentRole=null;showLogin(true);$("#loginToken").value="";$("#loginError").textContent="";});
 
-const pageInfo={dashboard:["Dashboard","Kontrol utama NIXX VIP."],licenses:["License Database","Generate, lihat, dan hapus license key."],scripts:["Script Products","Upload dan kelola produk SC yang tampil di storefront."],app:["Nixx Music App","Versi, ukuran, catatan rilis, dan statistik unduhan APK."],announcement:["Announcement","Atur banner pengumuman storefront."],testimonials:["Testimoni","Tambah dan kelola ulasan pembeli di storefront."],settings:["Settings","Info session dan konfigurasi panel."]};
+const pageInfo={dashboard:["Dashboard","Kontrol utama NIXX VIP."],licenses:["License Database","Generate, lihat, dan hapus license key."],scripts:["Script Products","Upload dan kelola produk SC yang tampil di storefront."],features:["Pusat Fitur","Atur slot fitur yang tampil di halaman utama."],app:["Nixx Music App","Versi, ukuran, catatan rilis, dan statistik unduhan APK."],announcement:["Announcement","Atur banner pengumuman storefront."],testimonials:["Testimoni","Tambah dan kelola ulasan pembeli di storefront."],settings:["Settings","Info session dan konfigurasi panel."]};
 function goPage(page){ const info=pageInfo[page]||pageInfo.dashboard; $$(".admin-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page)); $$(".admin-page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`)); $("#pageTitle").textContent=info[0];$("#pageSubtitle").textContent=info[1];$("#adminSidebar").classList.remove("open"); }
 $$(".admin-nav button").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
 $$("[data-goto]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.goto)));
@@ -281,5 +281,91 @@ $("#testimonialForm")?.addEventListener("submit",async e=>{ e.preventDefault(); 
 $("#cancelTestimonialEdit")?.addEventListener("click",resetTestimonialForm);
 $("#refreshTestimonials")?.addEventListener("click",loadTestimonials);
 
-async function loadDashboard(){await Promise.allSettled([loadLicenses(),loadScripts(),loadAppInfo(),loadAnnouncement(),loadTestimonials()]);}
+let featureItems = [];
+const FEATURE_ICON_LABELS = { image:"Gambar / upload", music:"Musik", code:"Kode / tool", plus:"Plus / tambah", star:"Bintang", download:"Unduhan", chat:"Chat", game:"Game", video:"Video", shop:"Toko", link:"Link" };
+
+function renderFeatures(){
+  const list=$("#featureList"); if(!list)return;
+  if(!featureItems.length){list.innerHTML='<div class="item-card">Belum ada slot fitur.</div>';return;}
+  list.innerHTML=featureItems.map((x,i)=>`<article class="item-card"><div class="item-head"><strong>${i+1}. ${escapeHtml(x.title)}</strong><span class="tag">${escapeHtml(x.soon?"SEGERA":(x.tag||"AKTIF"))}</span></div><div class="item-meta"><span>Link<b>${escapeHtml(x.href||"#")}</b></span><span>Tombol<b>${escapeHtml(x.cta||"-")}</b></span><span>Ikon<b>${escapeHtml(FEATURE_ICON_LABELS[x.icon]||x.icon||"-")}</b></span><span>Status<b>${x.soon?"Segera":"Aktif"}</b></span></div><p class="admin-muted" style="margin:9px 0 0">${escapeHtml(x.desc||"")}</p><div class="form-actions"><button class="button edit-feature" data-id="${escapeHtml(x.id)}" type="button">Edit</button><button class="button move-feature" data-id="${escapeHtml(x.id)}" data-dir="-1" type="button" ${i===0?"disabled":""}>↑ Naik</button><button class="button move-feature" data-id="${escapeHtml(x.id)}" data-dir="1" type="button" ${i===featureItems.length-1?"disabled":""}>↓ Turun</button><button class="button button-danger delete-feature" data-id="${escapeHtml(x.id)}" type="button">Hapus</button></div></article>`).join("");
+  list.querySelectorAll(".edit-feature").forEach(b=>b.addEventListener("click",()=>startFeatureEdit(b.dataset.id)));
+  list.querySelectorAll(".delete-feature").forEach(b=>b.addEventListener("click",()=>deleteFeature(b.dataset.id,b)));
+  list.querySelectorAll(".move-feature").forEach(b=>b.addEventListener("click",()=>moveFeature(b.dataset.id,Number(b.dataset.dir),b)));
+}
+
+async function loadFeatures(){
+  const list=$("#featureList"); if(!list)return;
+  try{const data=await apiJson(await apiFetch(`/api/features?ts=${Date.now()}`)); featureItems=Array.isArray(data.features)?data.features:[]; renderFeatures();}catch(e){list.innerHTML=`<div class="item-card">${escapeHtml(e.message)}</div>`;}
+}
+
+async function saveFeatureList(message){
+  const data=await apiJson(await apiFetch("/api/features",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({features:featureItems})}));
+  featureItems=Array.isArray(data.features)?data.features:[];
+  renderFeatures();
+  if(message)$("#featureStatus").textContent=message;
+  window.dispatchEvent(new Event("nixx:features-updated"));
+}
+
+function resetFeatureForm(){
+  $("#featureForm")?.reset();
+  $("#featureId").value="";
+  $("#featureFormTitle").textContent="Tambah Slot Fitur";
+  $("#featureSubmit").textContent="Tambah Fitur";
+  $("#cancelFeatureEdit").classList.add("hidden");
+  $("#featureStatus").textContent="";
+}
+
+function startFeatureEdit(id){
+  const item=featureItems.find(x=>x.id===id); if(!item)return;
+  $("#featureId").value=item.id;
+  $("#featureTitle").value=item.title||"";
+  $("#featureTag").value=item.tag||"";
+  $("#featureDesc").value=item.desc||"";
+  $("#featureHref").value=item.href||"";
+  $("#featureCta").value=item.cta||"";
+  $("#featureIcon").value=item.icon||"star";
+  $("#featureSoon").checked=Boolean(item.soon);
+  $("#featureFormTitle").textContent="Edit Slot Fitur";
+  $("#featureSubmit").textContent="Simpan Perubahan";
+  $("#cancelFeatureEdit").classList.remove("hidden");
+  $("#featureStatus").textContent="Mode edit: "+item.title;
+  $("#featureFormTitle").scrollIntoView?.({behavior:"smooth",block:"center"});
+}
+
+async function deleteFeature(id,button){
+  if(!confirm("Hapus slot fitur ini?"))return;
+  if(featureItems.length<=1)return alert("Minimal harus ada satu slot fitur.");
+  const prev=featureItems;
+  featureItems=featureItems.filter(x=>x.id!==id);
+  button.disabled=true;
+  try{await saveFeatureList("✓ Slot fitur dihapus.");}catch(e){featureItems=prev;renderFeatures();alert(e.message);}finally{button.disabled=false;}
+}
+
+async function moveFeature(id,dir,button){
+  const index=featureItems.findIndex(x=>x.id===id); const target=index+dir;
+  if(index<0||target<0||target>=featureItems.length)return;
+  const prev=featureItems; const next=featureItems.slice();
+  [next[index],next[target]]=[next[target],next[index]];
+  featureItems=next; renderFeatures(); button.disabled=true;
+  try{await saveFeatureList("✓ Urutan slot disimpan.");}catch(e){featureItems=prev;renderFeatures();alert(e.message);}
+}
+
+$("#featureForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const status=$("#featureStatus"), btn=$("#featureSubmit");
+  const id=$("#featureId").value.trim();
+  const payload={title:$("#featureTitle").value.trim(),tag:$("#featureTag").value.trim(),desc:$("#featureDesc").value.trim(),href:$("#featureHref").value.trim()||"#",cta:$("#featureCta").value.trim()||"Buka",icon:$("#featureIcon").value,soon:$("#featureSoon").checked};
+  if(!payload.title){status.textContent="Judul fitur wajib diisi.";return;}
+  if(!/^(https?:\/\/|mailto:|\/|#)/i.test(payload.href)){status.textContent="Link harus diawali https://, /, #, atau mailto:.";return;}
+  btn.disabled=true; status.textContent="Menyimpan...";
+  const prev=featureItems.map(x=>({...x}));
+  if(id){const i=featureItems.findIndex(x=>x.id===id); if(i>=0)featureItems[i]={...featureItems[i],...payload,id};}
+  else featureItems=[...featureItems,{...payload,id:`f_${Date.now().toString(36)}`}];
+  try{await saveFeatureList(); resetFeatureForm(); status.textContent="✓ Slot fitur tersimpan.";}catch(err){featureItems=prev;renderFeatures();status.textContent=err.message||"Gagal menyimpan.";}finally{btn.disabled=false;}
+});
+$("#cancelFeatureEdit")?.addEventListener("click",resetFeatureForm);
+$("#refreshFeatures")?.addEventListener("click",loadFeatures);
+$("#addFeature")?.addEventListener("click",()=>{resetFeatureForm();$("#featureFormTitle").scrollIntoView?.({behavior:"smooth",block:"center"});$("#featureTitle").focus();});
+
+async function loadDashboard(){await Promise.allSettled([loadLicenses(),loadScripts(),loadAppInfo(),loadAnnouncement(),loadTestimonials(),loadFeatures()]);}
 boot();

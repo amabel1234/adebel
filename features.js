@@ -104,14 +104,31 @@
     music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
     code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13 4-2 16"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg>',
+    game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="4"/><path d="M7 10v4M5 12h4"/><path d="M16.5 11.2h.01M18.5 13.2h.01"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 12 6-3.5v7L15 12Z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5L4 9Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>',
   };
 
-  const FEATURES = [
-    { title: "Nixx CDN", tag: "BARU", desc: "Upload gambar, langsung dapat link pendek nixx.lol.", href: "/cdn", cta: "Buka upload", icon: "image" },
-    { title: "Nixx Music", tag: "GRATIS", desc: "Pemutar musik Android dengan lirik sinkron dan mode offline.", href: "/nixmusic", cta: "Lihat aplikasi", icon: "music" },
-    { title: "Lua Obfuscator", tag: "TOOL", desc: "Rapikan dan lindungi source Lua langsung di browser.", href: "#nixx-lua-obfuscator", cta: "Buka tool", icon: "code", anchor: true },
-    { title: "Slot fitur baru", tag: "SEGERA", desc: "Tempat fitur Nixx berikutnya. Mau fitur apa? Usul lewat Telegram.", href: "https://t.me/nixcooll", cta: "Usul fitur", icon: "plus", soon: true },
+  const DEFAULT_FEATURES = [
+    { id: "feat-cdn", title: "Nixx CDN", tag: "BARU", desc: "Upload gambar, langsung dapat link pendek nixx.lol.", href: "/cdn", cta: "Buka upload", icon: "image" },
+    { id: "feat-music", title: "Nixx Music", tag: "GRATIS", desc: "Pemutar musik Android dengan lirik sinkron dan mode offline.", href: "/nixmusic", cta: "Lihat aplikasi", icon: "music" },
+    { id: "feat-obfuscator", title: "Lua Obfuscator", tag: "TOOL", desc: "Rapikan dan lindungi source Lua langsung di browser.", href: "#nixx-lua-obfuscator", cta: "Buka tool", icon: "code" },
+    { id: "feat-slot", title: "Slot fitur baru", tag: "SEGERA", desc: "Tempat fitur Nixx berikutnya. Mau fitur apa? Usul lewat Telegram.", href: "https://t.me/nixcooll", cta: "Usul fitur", icon: "plus", soon: true },
   ];
+
+  let FEATURES = DEFAULT_FEATURES.slice();
+
+  const safeFeatureHref = (value) => {
+    const href = String(value ?? "").trim();
+    if (!href) return "#";
+    if (/^https?:\/\//i.test(href) || /^mailto:/i.test(href)) return href;
+    if (href.startsWith("/") || href.startsWith("#")) return href;
+    return "#";
+  };
 
   function buildFeatureHub() {
     const section = document.createElement("section");
@@ -119,15 +136,16 @@
     section.className = "nxf-hub";
     section.setAttribute("aria-label", "Pusat fitur Nixx");
     const cards = FEATURES.map((item) => {
-      const external = /^https?:/i.test(item.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
-      const anchor = item.anchor ? ' data-nxf-anchor="true"' : "";
-      return '<a class="nxf-card' + (item.soon ? " is-soon" : "") + '" href="' + item.href + '"' + external + anchor + '>' +
-        '<span class="nxf-card-top"><span class="nxf-chip' + (item.soon ? " is-soon" : "") + '">' + item.tag + '</span>' +
+      const href = safeFeatureHref(item.href);
+      const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const icon = FEATURE_ICONS[item.icon] || FEATURE_ICONS.star;
+      return '<a class="nxf-card' + (item.soon ? " is-soon" : "") + '" href="' + escapeHtml(href) + '"' + external + '>' +
+        '<span class="nxf-card-top"><span class="nxf-chip' + (item.soon ? " is-soon" : "") + '">' + escapeHtml(item.tag || "") + '</span>' +
         '<span class="nxf-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span></span>' +
-        '<span class="nxf-icon">' + FEATURE_ICONS[item.icon] + '</span>' +
-        '<strong>' + item.title + '</strong>' +
-        '<p>' + item.desc + '</p>' +
-        '<span class="nxf-cta">' + item.cta + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
+        '<span class="nxf-icon">' + icon + '</span>' +
+        '<strong>' + escapeHtml(item.title || "") + '</strong>' +
+        '<p>' + escapeHtml(item.desc || "") + '</p>' +
+        '<span class="nxf-cta">' + escapeHtml(item.cta || "Buka") + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
       '</a>';
     }).join("");
     section.innerHTML =
@@ -143,7 +161,7 @@
         '<div class="nxf-hub-grid">' + cards + '</div>' +
       '</div>';
     section.addEventListener("click", (event) => {
-      const link = event.target.closest?.("a[data-nxf-anchor]");
+      const link = event.target.closest?.('a[href^="#"]');
       if (!link) return;
       const target = document.querySelector(link.getAttribute("href"));
       if (!target) return;
@@ -152,6 +170,29 @@
     });
     return section;
   }
+
+  let featureLoadStarted = false;
+  async function loadFeatureHub() {
+    if (featureLoadStarted) return;
+    featureLoadStarted = true;
+    try {
+      const response = await fetch(`/api/features?ts=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      const list = Array.isArray(data?.features) ? data.features.filter((item) => item && item.title) : [];
+      if (!list.length) return;
+      FEATURES = list;
+      const existing = document.getElementById("nixx-feature-hub");
+      if (existing) existing.replaceWith(buildFeatureHub());
+      else insertFeatureHub();
+    } catch (error) {
+      // Statis / offline: pakai daftar bawaan.
+    }
+  }
+  window.addEventListener("nixx:features-updated", () => {
+    featureLoadStarted = false;
+    loadFeatureHub();
+  });
 
   function insertFeatureHub() {
     const anchor = document.querySelector("main .marquee") || document.querySelector(".marquee") ||
@@ -353,6 +394,7 @@
     addObfuscatorLink();
     addFeatureHubLink();
     insertFeatureHub();
+    loadFeatureHub();
     insertLicenseSection();
     insertRobloxAccessSection();
     insertAnnouncement();

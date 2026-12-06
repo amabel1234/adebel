@@ -289,6 +289,7 @@
         <button class="active" data-page="dashboard">◈ Dashboard</button>
         <button data-page="licenses">⌁ License Database</button>
         <button data-page="scripts">▣ Script Products</button>
+        <button data-page="features">✦ Pusat Fitur</button>
         <button data-page="app">◈ Nixx Music App</button>
         <button data-page="announcement">◉ Announcement</button>
         <button data-page="testimonials">✎ Testimoni</button>
@@ -342,6 +343,31 @@
             <p id="scriptUploadStatus" class="admin-muted" style="margin-top:10px"></p>
           </article>
           <article class="admin-card"><div class="admin-topbar" style="margin-bottom:0"><div><span class="tag">PUBLISHED</span><h2>Produk SC Online</h2></div><button class="button" id="refreshScripts" type="button">↻ Refresh</button></div><div id="scriptAdminList" class="script-list" style="margin-top:15px"><div class="item-card">Belum memuat produk.</div></div></article>
+        </div>
+      </section>
+
+      <section id="page-features" class="admin-page">
+        <div class="admin-stack">
+          <article class="admin-card">
+            <span class="tag">PUSAT FITUR</span><h2 id="featureFormTitle">Tambah Slot Fitur</h2>
+            <p class="admin-muted">Slot ini tampil di halaman utama pada bagian "Pusat Fitur". Ubah judul, badge, deskripsi, link, ikon, dan status. Slot "Segera" tampil dengan gaya belum aktif.</p>
+            <form id="featureForm" class="form-grid" style="margin-top:16px">
+              <input id="featureId" type="hidden">
+              <div class="form-field"><label for="featureTitle">Judul fitur</label><input id="featureTitle" maxlength="40" placeholder="Nixx CDN" required></div>
+              <div class="form-field"><label for="featureTag">Badge / label</label><input id="featureTag" maxlength="16" placeholder="BARU"></div>
+              <div class="form-field"><label for="featureHref">Link</label><input id="featureHref" maxlength="400" placeholder="/cdn atau https://..."></div>
+              <div class="form-field"><label for="featureCta">Teks tombol</label><input id="featureCta" maxlength="32" placeholder="Buka upload"></div>
+              <div class="form-field"><label for="featureIcon">Ikon</label><select id="featureIcon"><option value="image">Gambar / upload</option><option value="music">Musik</option><option value="code">Kode / tool</option><option value="plus">Plus / tambah</option><option value="star">Bintang</option><option value="download">Unduhan</option><option value="chat">Chat</option><option value="game">Game</option><option value="video">Video</option><option value="shop">Toko</option><option value="link">Link</option></select></div>
+              <div class="form-field" style="align-content:end"><label class="check-row"><input id="featureSoon" type="checkbox"> Tandai "Segera" (belum aktif)</label></div>
+              <div class="form-field full"><label for="featureDesc">Deskripsi singkat</label><textarea id="featureDesc" rows="3" maxlength="170" placeholder="Upload gambar, langsung dapat link pendek nixx.lol."></textarea></div>
+              <div class="form-field full"><div class="form-actions"><button id="featureSubmit" class="button button-primary" type="submit">Tambah Fitur</button><button id="cancelFeatureEdit" class="button button-secondary hidden" type="button">Batal Edit</button></div></div>
+            </form>
+            <p id="featureStatus" class="admin-muted" style="margin-top:10px"></p>
+          </article>
+          <article class="admin-card">
+            <div class="admin-topbar" style="margin-bottom:0"><div><span class="tag">SLOT TAYANG</span><h2>Daftar Slot Fitur</h2><p class="admin-muted">Urutan di sini sama dengan urutan di halaman utama.</p></div><div class="form-actions"><button class="button" id="addFeature" type="button">+ Slot</button><button class="button" id="refreshFeatures" type="button">↻ Refresh</button></div></div>
+            <div id="featureList" class="license-list" style="margin-top:15px"><div class="item-card">Belum memuat slot fitur.</div></div>
+          </article>
         </div>
       </section>
 
@@ -427,7 +453,7 @@
       </section>
     </main>
   </div>
-  <script src="./admin.js" defer></script>
+  <script src="./admin.js?v=20261206a" defer></script>
   <script>
     (function () {
       var root = document.documentElement;
