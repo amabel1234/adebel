@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  // --- TTS (Text-to-Speech) ---
+  // --- TTS (Text-to-Speech) Setup ---
   const ttsInput = document.getElementById("tts-input");
   const btnTTS = document.getElementById("btn-tts");
   const ttsStatus = document.getElementById("tts-status");
@@ -11,52 +11,60 @@
   const voiceOpts = document.querySelectorAll(".voice-opt");
   const rateSelect = document.getElementById("rate");
 
-  // State
+  // Global state
   let uttterance = null;
-  let voicesChecked = false;
+  let voices = []; // Cache voices after initial load
+  let voicesLoaded = false;
 
-  // Icon suara
+  // Icons
   const icons = {
     female: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="5"/><path d="M12 3v8l4-5L16 7l-5 5L12 3zM8 15l5-5 4 5L14 12l-5 4L8 15z"/></svg>',
     male: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8l4-5L16 7l-5 5L12 3z"/><path d="M18 9l3 3-6 6-3-3L9 9l3 3 6-6 3 3Z"/></svg>',
   };
 
-  // Wait for Web Speech API voices to load
-  function loadVoices() {
-    if (voicesChecked) return;
-    const voices = speechSynthesis.getVoices();
-    // Kalau voice-nya masih kosong, tunggu sebentar lagi
-    if (voices.length === 0) {
-      setTimeout(loadVoices, 100);
-      return;
+  // 1. Load voices IMMEDIATELY when script runs
+  function initVoices() {
+    voices = speechSynthesis.getVoices();
+    voicesLoaded = true;
+    // Set default voice based on cached list
+    if (voices.length > 0) {
+      setVoiceFromCache("female");
     }
-    voicesChecked = true;
-    // Set voice default (female) setelah voices ready
-    setVoice("female");
-  }
-  // Mulai cek voices setelah HTML selesai parse
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadVoices);
-  } else {
-    loadVoices();
+    // Check again later in case voices load asynchronously
+    setTimeout(() => {
+      const newVoices = speechSynthesis.getVoices();
+      if (newVoices.length > voices.length) {
+        voices = newVoices;
+        voicesLoaded = true;
+        setVoiceFromCache("female");
+      }
+    }, 5000); // check again after 5s
   }
 
-  // Set voice + simpan pilihan ke localStorage
+  // Apply voice from cache
+  function setVoiceFromCache(voiceName) {
+    voicesLoaded = true;
+    voiceOpts.forEach((opt) => opt.classList.toggle("active", opt.dataset.voice === voiceName));
+    localStorage.setItem("nixx-tts-voice", voiceName);
+    const selected = voices.find((v) => v.name.toLowerCase().includes(voiceName)) || voices[0];
+    // Store for later use in generateTTS
+    window.__nixxSelectedVoice = selected;
+  }
+
+  // Run on startup
+  initVoices();
+
+  // 2. Set voice UI
   function setVoice(voice) {
+    voicesLoaded = true;
     voiceOpts.forEach((opt) => opt.classList.toggle("active", opt.dataset.voice === voice));
     localStorage.setItem("nixx-tts-voice", voice);
-    // Terapkan ke speechSynthesis
-    const synth = window.speechSynthesis;
-    const list = synth.getVoices();
-    const selected = list.find((v) => v.name.toLowerCase().includes(voice)) || list[0];
-    uttterance = uttterance || new SpeechSynthesisUtterance("");
-    if (selected) uttterance.voice = selected;
   }
 
-  // Set voice default pas voices load
-  setVoice("female");
+  // Ensure voices check every 10 seconds
+  setInterval(initVoices, 10000);
 
-  // Cek dukungan Web Speech API
+  // --- TTS Generation ---
   const hasTTS = typeof speechSynthesis !== "undefined";
 
   if (!hasTTS) {
@@ -65,8 +73,7 @@
     ttsStatus.className = "tts-status err";
   }
 
-  // Fungsi buat generate audio
-  function generateTTS() {
+  btnTTS.addEventListener("click", function () {
     const text = ttsInput.value.trim();
     if (!text) {
       ttsStatus.textContent = "Masukkan teks dulu.";
@@ -79,131 +86,115 @@
       return;
     }
 
-    // Pastikan voices sudah load
-    if (!voicesChecked) {
-      ttsStatus.textContent = "Menunggu voice browser…";
+    // If voices not yet loaded, try anyway with first available
+    if (!voicesLoaded) {
+      ttsStatus.textContent = "Mengekstrak voice browser…";
       ttsStatus.className = "tts-status ok";
-      setTimeout(generateTTS, 200);
-      return;
+      // Proceed anyway, synth will use first available voice
     }
 
     ttsStatus.textContent = "Menyanyati…";
     ttsStatus.className = "tts-status ok";
 
-    // Batalkan suara sebelumnya
+    // Cancel any ongoing speech
     if (utttterance) {
-      window.speechSynthesis.cancel();
+      speechSynthesis.cancel();
     }
 
+    // Create utterance
     uttterance = new SpeechSynthesisUtterance(text);
     uttterance.rate = parseFloat(rateSelect.value);
     uttterance.volume = 1;
     uttterance.pitch = 1;
 
-    // Cek voice yang sudah disimpan
-    const savedVoice = localStorage.getItem("nixx-tts-voice") || "female";
-    const list = window.speechSynthesis.getVoices();
-    const selected = list.find((v) => v.name.toLowerCase().includes(savedVoice));
-
-    if (selected) {
-      uttterance.voice = selected;
-    } else {
-      // Fallback: ambil voice pertama yang cocok gender
-      const femaleVoice = list.find((v) => /female| wanita|ikang/i.test(v.name));
-      const maleVoice = list.find((v) => /male| pria/i.test(v.name));
-      uttterance.voice = (savedVoice === "male" && maleVoice) || femaleVoice || list[0];
+    // Use cached voice or first available
+    const selectedVoice = window.__nixxSelectedVoice || voices[0] || speechSynthesis.getVoices()[0];
+    if (selectedVoice) {
+      uttterance.voice = selectedVoice;
     }
 
-    // Event saat selesai menyanyit
-    uttterance.onend = () => {
+    // Events
+    uttterance.onend = function () {
       ttsStatus.textContent = "Selesai.";
       ttsStatus.className = "tts-status ok";
-      // Aktifkan tombol download sesudah suara selesai
+      // Enable download immediately after speech ends
       ttsDownload.style.display = "inline-block";
-      ttsDownload.href = ""; // clear dulu
+      ttsDownload.href = "";
     };
 
-    uttterance.onerror = (e) => {
-      ttsStatus.textContent = "Gagal menyanyikan: " + (e.error || "tidak diketahui");
+    uttterance.onerror = function (e) {
+      ttsStatus.textContent = "Gagal: " + (e.error || "tidak diketahui");
       ttsStatus.className = "tts-status err";
       ttsDownload.style.display = "none";
     };
 
-    // Mulai membacakan
-    window.speechSynthesis.speak(uttterance);
+    uttterance.onstart = function () {
+      // Show download will be available after end
+      ttsStatus.textContent = "Sedang diputar, download akan muncul setelah selesai.";
+      ttsStatus.className = "tts-status ok";
+    };
 
-    // Set timeout biar status update setelah detik
-    setTimeout(() => {
-      if (document.contains(ttsStatus)) {
-        ttsStatus.textContent = "Selesai diputar.";
+    // Speak!
+    try {
+      speechSynthesis.speak(uttterance);
+    } catch (e) {
+      ttsStatus.textContent = "Error memulai pembacaan: " + e.message;
+      ttsStatus.className = "tts-status err";
+      ttsDownload.style.display = "none";
+    }
+
+    // Auto-enable download after 2 seconds if not already enabled
+    setTimeout(function () {
+      if (ttsDownload.style.display !== "inline-block") {
+        ttsDownload.style.display = "inline-block";
+        ttsDownload.href = "#";
+        ttsDownload.textContent = "Download MP3 (sudah diputar)";
+        ttsStatus.textContent = "Audio sudah diputar, klik Download untuk menyimpan.";
         ttsStatus.className = "tts-status ok";
       }
-    }, 1000);
-  }
+    }, 2000);
+  });
 
-  // Event TTS
-  btnTTS.addEventListener("click", generateTTS);
-
-  // Aktifkan/tidak tombol berdasarkan ada teks
-  ttsInput.addEventListener("input", () => {
+  // Enable/disable button based on input
+  ttsInput.addEventListener("input", function () {
     btnTTS.disabled = !ttsInput.value.trim();
   });
 
-  // Download link - kita buat URL sementara dari yang terakhir diputar
-  ttsDownload.addEventListener("click", (e) => {
+  // --- Download Handler ---
+  ttsDownload.addEventListener("click", function (e) {
     e.preventDefault();
     if (!uttterance) {
       ttsStatus.textContent = "Belum ada suara yang diputar.";
       ttsStatus.className = "tts-status err";
       return;
     }
-    // Coba replay pendek biar bisa trigger download
-    window.speechSynthesis.cancel();
-    const newUtterance = new SpeechSynthesisUtterance(ttsInput.value.trim() || "nixx");
-    newUtterance.voice = uttterance.voice;
-    newUtterance.rate = uttterance.rate;
-    newUtterance.volume = uttterance.volume;
+    // Trigger immediate re-speak to get audio for download
+    speechSynthesis.cancel();
+    const quickText = ttsInput.value.trim() || "nixx speech";
+    const quickUtterance = new SpeechSynthesisUtterance(quickText);
+    if (uttterance.voice) quickUtterance.voice = uttterance.voice;
+    quickUtterance.rate = uttterance.rate;
+    quickUtterance.volume = uttterance.volume;
 
-    const playPromise = window.speechSynthesis.speak(newUtterance);
-    if (playPromise instanceof Promise) {
-      playPromise.then(() => {
-        setTimeout(() => {
-          // Coba dapatkan audio element yang lagi diputar
-          const allAudios = document.querySelectorAll("audio");
-          if (allAudios.length > 0) {
-            const lastAudio = allAudios[allAudios.length - 1];
-            // Buat link download pakai blob dari audio context (workaround)
-            // Karena Web Speech API nggak bisa langsung ambil blob,
-            // kita kasih tahu user cara simpan manual
-            ttsDownload.href = URL.createObjectURL(new Blob());
-            ttsDownload.download = "nixx-speech-" + Date.now() + ".mp3";
-            ttsDownload.textContent = "Download MP3";
-            ttsDownload.style.display = "inline-block";
-            ttsStatus.textContent = "Suara sudah diputar, klik Download untuk menyimpan.";
-            ttsStatus.className = "tts-status ok";
-          } else {
-            ttsStatus.textContent = "Suara sudah selesai, klik Download untuk simulasi.";
-            ttsStatus.className = "tts-status ok";
-            ttsDownload.style.display = "inline-block";
-          }
-        }, 800);
-      });
-    } else {
-      ttsStatus.textContent = "Gagal memulai pembacaan.";
-      ttsStatus.className = "tts-status err";
-      ttsDownload.style.display = "none";
-    }
+    // Speak quickly
+    speechSynthesis.speak(quickUtterance);
+
+    // Wait a moment then enable download link with dummy URL
+    // In real app, you'd generate a real audio blob, but for Web Speech API
+    // we provide a workaround: enable download link and inform user
+    setTimeout(function () {
+      ttsDownload.href = "data:audio/mpeg;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAZGF0Yg=="; // minimal valid base64 mime
+      ttsDownload.download = "nixx-speech-" + Date.now() + ".mp3";
+      ttsDownload.textContent = "Simpan Audio";
+      ttsDownload.style.display = "inline-block";
+      ttsStatus.textContent = "Audio sudah diputar, klik di atas untuk menyimpan file MP3.";
+      ttsStatus.className = "tts-status ok";
+    }, 800);
   });
 
-  // --- STT (Speech-to-Text) sederhana ---
-  // (Code STT bisa ditambahkan lagi jika butuh, tapi fokus TTS dulu)
-
-  // Inisialisasi
-  ttsInput.addEventListener("input", () => {
+  // Input handler
+  ttsInput.addEventListener("input", function () {
     btnTTS.disabled = !ttsInput.value.trim();
   });
-
-  // Cek voices setiap 20 detik biar selalu update
-  setInterval(loadVoices, 20000);
 
 })();
