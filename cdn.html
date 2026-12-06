@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Nixx CDN — Upload gambar, dapat link langsung</title>
+    <meta name="description" content="Upload gambar ke Nixx CDN dan dapatkan link pendek seperti nixx.lol/namafile.jpg. Cocok untuk screenshot, foto produk, dan meme." />
+    <meta name="theme-color" content="#f7f3e8" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.nixx.lol/cdn" />
+    <meta property="og:site_name" content="Nixx Store" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nixx CDN — Upload gambar, dapat link langsung" />
+    <meta property="og:description" content="Upload gambar dan dapatkan link pendek nixx.lol/namafile.jpg dalam hitungan detik." />
+    <meta property="og:url" content="https://www.nixx.lol/cdn" />
+    <meta property="og:image" content="https://www.nixx.lol/assets/app/icon.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/assets/ncl-favicon.png?v=3" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>(function(){try{var s=localStorage.getItem("nixx-theme");var d=s?s==="dark":!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}})();</script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DODuK8Z4.css?v=20261205c">
+    <link rel="stylesheet" href="/feature-overrides.css?v=20261205d">
+    <style>
+      *{box-sizing:border-box}
+      body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:hsl(var(--background));color:hsl(var(--foreground));min-height:100vh}
+      .cd-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:hsl(var(--background)/.82);border-bottom:1px solid hsl(var(--border))}
+      .cd-nav{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px}
+      .cd-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:hsl(var(--foreground));font-weight:800;letter-spacing:-.02em}
+      .cd-brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-weight:900}
+      .cd-back{font-size:13px;font-weight:600;color:hsl(var(--muted-foreground));text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid hsl(var(--border))}
+      .cd-back:hover{color:hsl(var(--foreground));border-color:hsl(var(--primary))}
+      .cd-main{max-width:980px;margin:0 auto;padding:34px 22px 70px}
+      .cd-crumbs{display:flex;gap:8px;align-items:center;font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:20px;flex-wrap:wrap}
+      .cd-crumbs a{color:hsl(var(--muted-foreground));text-decoration:none}
+      .cd-crumbs a:hover{color:hsl(var(--primary))}
+      .cd-hero{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:26px}
+      .cd-eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:hsl(var(--primary));margin-bottom:10px}
+      .cd-title{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.04em}
+      .cd-sub{margin:14px 0 0;max-width:620px;font-size:15px;line-height:1.75;color:hsl(var(--muted-foreground))}
+      .cd-sub b{color:hsl(var(--foreground))}
+      .cd-example{flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding:14px 16px;border:1px solid hsl(var(--border));border-radius:16px;background:hsl(var(--card));font-size:11px;color:hsl(var(--muted-foreground))}
+      .cd-example span{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:9px}
+      .cd-example code{font-size:13px;font-weight:700;color:hsl(var(--foreground));font-family:var(--app-font-mono,"DM Mono",monospace)}
+      .cd-card{border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:24px;padding:22px}
+      .cd-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:38px 20px;border:1.5px dashed hsl(var(--border));border-radius:18px;background:hsl(var(--background)/.55);cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
+      .cd-drop:hover,.cd-drop:focus-visible{border-color:hsl(var(--primary));background:hsl(var(--primary)/.05);outline:none}
+      .cd-drop.dragging{border-color:hsl(var(--primary));background:hsl(var(--primary)/.10);transform:scale(.995)}
+      .cd-drop-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:hsl(var(--primary)/.12);color:hsl(var(--primary));margin-bottom:4px}
+      .cd-drop-icon svg{width:22px;height:22px}
+      .cd-drop strong{font-size:16px;letter-spacing:-.01em}
+      .cd-drop span{font-size:13px;color:hsl(var(--muted-foreground))}
+      .cd-drop em{font-size:11px;font-style:normal;color:hsl(var(--muted-foreground));opacity:.8;margin-top:4px}
+      .cd-preview{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid hsl(var(--border));border-radius:16px;background:hsl(var(--background)/.5);margin-top:14px}
+      .cd-preview img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid hsl(var(--border));flex:0 0 auto;background:hsl(var(--muted))}
+      .cd-preview-info{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+      .cd-preview-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .cd-preview-info span{font-size:11px;color:hsl(var(--muted-foreground))}
+      .cd-link-btn{align-self:flex-start;margin-top:5px;padding:6px 10px;border-radius:8px;border:1px solid hsl(var(--border));background:transparent;color:hsl(var(--foreground));font:600 11px Inter,sans-serif;cursor:pointer}
+      .cd-link-btn:hover{border-color:hsl(var(--primary));color:hsl(var(--primary))}
+      .cd-field{display:block;margin-top:16px}
+      .cd-field > span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:7px}
+      .cd-input-wrap{display:flex;align-items:center;gap:2px;padding:0 12px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background))}
+      .cd-input-wrap:focus-within{border-color:hsl(var(--primary));box-shadow:0 0 0 3px hsl(var(--primary)/.14)}
+      .cd-input-wrap span{font-size:13px;color:hsl(var(--muted-foreground));white-space:nowrap;font-family:var(--app-font-mono,"DM Mono",monospace)}
+      .cd-input-wrap input{flex:1;min-width:0;padding:12px 2px;border:0;outline:0;background:transparent;color:hsl(var(--foreground));font:600 13px var(--app-font-mono,"DM Mono",monospace)}
+      .cd-upload{width:100%;margin-top:16px;padding:14px 18px;border:0;border-radius:13px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font:800 14px Inter,sans-serif;cursor:pointer;transition:filter .18s,opacity .18s}
+      .cd-upload:hover:not(:disabled){filter:brightness(1.05)}
+      .cd-upload:disabled{opacity:.45;cursor:not-allowed}
+      .cd-status{min-height:20px;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:hsl(var(--muted-foreground))}
+      .cd-status.ok{color:hsl(142 55% 36%)}
+      .cd-status.err{color:hsl(0 68% 48%)}
+      html.dark .cd-status.ok{color:hsl(142 58% 62%)}
+      html.dark .cd-status.err{color:hsl(0 80% 70%)}
+      .cd-result{margin-top:18px;border:1px solid hsl(var(--primary)/.35);border-radius:22px;background:hsl(var(--primary)/.06);padding:18px}
+      .cd-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+      .cd-result-head strong{font-size:15px}
+      .cd-ok{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--primary));background:hsl(var(--primary)/.14);padding:6px 10px;border-radius:999px}
+      .cd-result-body{display:flex;gap:14px;align-items:flex-start}
+      .cd-result-body img{width:110px;height:110px;object-fit:cover;border-radius:14px;border:1px solid hsl(var(--border));flex:0 0 auto;background:hsl(var(--muted))}
+      .cd-result-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+      .cd-link-row{display:flex;gap:8px}
+      .cd-link-row input{flex:1;min-width:0;padding:11px 12px;border:1px solid hsl(var(--border));border-radius:10px;background:hsl(var(--background));color:hsl(var(--foreground));font:600 12px var(--app-font-mono,"DM Mono",monospace)}
+      .cd-link-row button{flex:0 0 auto;padding:0 16px;border:0;border-radius:10px;background:hsl(var(--foreground));color:hsl(var(--background));font:800 12px Inter,sans-serif;cursor:pointer}
+      .cd-link-row button:hover{opacity:.85}
+      .cd-result-actions{display:flex;gap:8px;flex-wrap:wrap}
+      .cd-result-actions a,.cd-result-actions button{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:9px;border:1px solid hsl(var(--border));background:transparent;color:hsl(var(--foreground));font:600 12px Inter,sans-serif;text-decoration:none;cursor:pointer}
+      .cd-result-actions a:hover,.cd-result-actions button:hover{border-color:hsl(var(--primary));color:hsl(var(--primary))}
+      .cd-history{margin-top:26px}
+      .cd-history h2{font-size:14px;letter-spacing:.02em;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:hsl(var(--muted-foreground))}
+      .cd-history h2 span{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:hsl(var(--muted));padding:4px 8px;border-radius:999px}
+      .cd-history-list{display:flex;flex-direction:column;gap:8px}
+      .cd-history-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid hsl(var(--border));border-radius:13px;background:hsl(var(--card))}
+      .cd-history-item img{width:42px;height:42px;object-fit:cover;border-radius:9px;border:1px solid hsl(var(--border));flex:0 0 auto;background:hsl(var(--muted))}
+      .cd-history-item div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+      .cd-history-item b{font-size:11.5px;font-family:var(--app-font-mono,"DM Mono",monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .cd-history-item span{font-size:10.5px;color:hsl(var(--muted-foreground))}
+      .cd-history-item button{flex:0 0 auto;padding:7px 11px;border:1px solid hsl(var(--border));border-radius:8px;background:transparent;color:hsl(var(--foreground));font:700 10px Inter,sans-serif;cursor:pointer}
+      .cd-history-item button:hover{border-color:hsl(var(--primary));color:hsl(var(--primary))}
+      .cd-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+      .cd-tip{padding:16px;border:1px solid hsl(var(--border));border-radius:16px;background:hsl(var(--card))}
+      .cd-tip b{display:block;font-size:13px;margin-bottom:5px}
+      .cd-tip p{margin:0;font-size:12px;line-height:1.6;color:hsl(var(--muted-foreground))}
+      .cd-foot{border-top:1px solid hsl(var(--border));padding:26px 22px;text-align:center;font-size:12px;color:hsl(var(--muted-foreground))}
+      .cd-foot a{color:hsl(var(--foreground));font-weight:600;text-decoration:none}
+      @media (max-width:720px){
+        .cd-tips{grid-template-columns:1fr}
+        .cd-hero{gap:16px}
+        .cd-example{width:100%}
+      }
+      @media (max-width:560px){
+        .cd-nav,.cd-main{padding-left:16px;padding-right:16px}
+        .cd-card{padding:16px}
+        .cd-result-body{flex-direction:column}
+        .cd-result-body img{width:100%;height:auto;max-height:220px;object-fit:cover}
+        .cd-link-row{flex-direction:column}
+        .cd-link-row button{padding:11px 16px}
+        .cd-drop{padding:30px 14px}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cd-header">
+      <div class="cd-nav">
+        <a class="cd-brand" href="/"><span class="cd-brand-mark">N</span><span>Nixx Store</span></a>
+        <a class="cd-back" href="/">← Beranda</a>
+      </div>
+    </header>
+
+    <main class="cd-main">
+      <div class="cd-crumbs"><a href="/">Beranda</a><span>/</span><span>Nixx CDN</span></div>
+
+      <div class="cd-hero">
+        <div>
+          <div class="cd-eyebrow">Nixx CDN</div>
+          <h1 class="cd-title">Upload gambar,<br />dapat link langsung.</h1>
+          <p class="cd-sub">
+            Simpan screenshot, foto produk, atau meme. Setelah upload, kamu langsung dapat link pendek
+            seperti <b>nixx.lol/namafile.jpg</b> yang bisa dipakai di Roblox, Discord, WhatsApp, atau website.
+          </p>
+        </div>
+        <div class="cd-example">
+          <span>Contoh link</span>
+          <code>nixx.lol/nama-gambar.jpg</code>
+        </div>
+      </div>
+
+      <section class="cd-card" aria-label="Upload gambar">
+        <div class="cd-drop" id="cdDrop" role="button" tabindex="0" aria-controls="cdFile">
+          <input type="file" id="cdFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+          <div class="cd-drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </div>
+          <strong>Tarik gambar ke sini</strong>
+          <span>atau klik untuk pilih dari perangkat</span>
+          <em>JPG, PNG, WEBP, GIF · maks 3 MB</em>
+        </div>
+
+        <div class="cd-preview" id="cdPreview" hidden>
+          <img id="cdPreviewImg" alt="Pratinjau gambar" />
+          <div class="cd-preview-info">
+            <b id="cdFileName">-</b>
+            <span id="cdFileMeta">-</span>
+            <button type="button" class="cd-link-btn" id="cdChange">Ganti gambar</button>
+          </div>
+        </div>
+
+        <label class="cd-field" for="cdName">
+          <span>Nama file (opsional)</span>
+          <div class="cd-input-wrap">
+            <span>nixx.lol/</span>
+            <input id="cdName" maxlength="40" placeholder="nama-gambar" autocomplete="off" spellcheck="false" />
+            <span id="cdExt">.jpg</span>
+          </div>
+        </label>
+
+        <button class="cd-upload" id="cdUpload" type="button" disabled>Upload &amp; dapatkan link</button>
+        <p class="cd-status" id="cdStatus" aria-live="polite">Pilih gambar dulu untuk mulai.</p>
+      </section>
+
+      <section class="cd-result" id="cdResult" hidden aria-live="polite">
+        <div class="cd-result-head">
+          <strong>Link siap dipakai</strong>
+          <span class="cd-ok">Berhasil</span>
+        </div>
+        <div class="cd-result-body">
+          <img id="cdResultImg" alt="Gambar hasil upload" />
+          <div class="cd-result-fields">
+            <div class="cd-link-row">
+              <input id="cdResultLink" readonly />
+              <button id="cdCopy" type="button">Salin</button>
+            </div>
+            <div class="cd-result-actions">
+              <a id="cdOpen" href="#" target="_blank" rel="noopener">Buka gambar</a>
+              <button id="cdAgain" type="button">Upload lagi</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cd-history" id="cdHistory" hidden>
+        <h2>Upload terakhir <span>di perangkat ini</span></h2>
+        <div class="cd-history-list" id="cdHistoryList"></div>
+      </section>
+
+      <section class="cd-tips">
+        <div class="cd-tip"><b>Link pendek</b><p>Hasilnya langsung nixx.lol/nama.jpg, tanpa folder yang panjang.</p></div>
+        <div class="cd-tip"><b>Otomatis dioptimalkan</b><p>Gambar besar dikecilkan dulu supaya cepat dibuka di mana pun.</p></div>
+        <div class="cd-tip"><b>Siap dibagikan</b><p>Tempel link ke Roblox, Discord, WhatsApp, atau halaman web kamu.</p></div>
+      </section>
+    </main>
+
+    <footer class="cd-foot">© 2026 Nixx Store — <a href="/">nixx.lol</a></footer>
+
+    <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai uploader.</p></noscript>
+    <script defer src="/cdn.js?v=20261206a"></script>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 /* Nixx Store service worker — offline shell + cache update */
-const VERSION = "nixx-v2026-12-05a";
+const VERSION = "nixx-v2026-12-06a";
 const SHELL = [
   "/",
   "/nixmusic",

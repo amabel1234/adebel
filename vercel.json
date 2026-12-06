@@ -9,6 +9,26 @@
     {
       "source": "/api/addon/:addonPath*",
       "destination": "/api/addon?addonPath=:addonPath*"
+    },
+    {
+      "source": "/:file([a-z0-9-]+\\.jpg)",
+      "destination": "/api/image?file=:file"
+    },
+    {
+      "source": "/:file([a-z0-9-]+\\.jpeg)",
+      "destination": "/api/image?file=:file"
+    },
+    {
+      "source": "/:file([a-z0-9-]+\\.png)",
+      "destination": "/api/image?file=:file"
+    },
+    {
+      "source": "/:file([a-z0-9-]+\\.webp)",
+      "destination": "/api/image?file=:file"
+    },
+    {
+      "source": "/:file([a-z0-9-]+\\.gif)",
+      "destination": "/api/image?file=:file"
     }
   ],
   "headers": [

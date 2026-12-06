@@ -405,12 +405,13 @@
 
     const nav=drawer.querySelector(".nixx-sidebar-nav");
     const links=[...navLinks.querySelectorAll("a")].map(a=>({href:a.getAttribute("href")||"#", text:a.textContent.trim()}));
+    if(!links.some(l=>l.href==="/cdn")) links.push({href:"/cdn", text:"Nixx CDN"});
     const key=links.map(l=>l.href+"|"+l.text).join("||");
     if(nav.dataset.key!==key){
       nav.dataset.key=key;
       nav.innerHTML=links.map(l=>{
-        const isHash = l.href.startsWith("#");
-        return '<a href="'+l.href.replace(/"/g,"&quot;")+'"'+(isHash?"":" target=\"_blank\" rel=\"noopener noreferrer\"")+'><span>'+l.text.replace(/</g,"&lt;")+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
+        const isExternal = /^https?:/i.test(l.href);
+        return '<a href="'+l.href.replace(/"/g,"&quot;")+'"'+(isExternal?" target=\"_blank\" rel=\"noopener noreferrer\"":"")+'><span>'+l.text.replace(/</g,"&lt;")+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>';
       }).join("");
     }
 
