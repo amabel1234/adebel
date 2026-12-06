@@ -12,6 +12,8 @@
   var EXT_LABEL = document.getElementById("cdExt");
   var UPLOAD = document.getElementById("cdUpload");
   var STATUS = document.getElementById("cdStatus");
+  var EXPIRY = document.getElementById("cdExpiry");
+  var BADGE = document.getElementById("cdBadge");
   var SERVERS = Array.prototype.slice.call(document.querySelectorAll(".srv"));
 
   var RESULT = document.getElementById("cdResult");
@@ -181,14 +183,14 @@
         : formatBytes(prepared.blob.size) + " · " + prepared.ext.toUpperCase();
 
       EXT_LABEL.textContent = "." + prepared.ext;
-      NAME_FIELD.classList.toggle("show", state.server === 1);
+      NAME_FIELD.classList.add("show");
       UPLOAD.classList.add("show");
       UPLOAD.disabled = false;
 
       setStatus(
         state.server === 1
-          ? "Siap diupload. Tambahkan nama file kalau mau, lalu tekan tombol."
-          : "Siap diupload. Server 2 akan membuat URL pendek otomatis.",
+          ? "Siap diupload. Nama file bisa diatur, atau biarkan kosong untuk link otomatis."
+          : "Siap diupload. Nama file bisa diatur; kosongkan untuk URL pendek otomatis.",
         "ok"
       );
     } catch (error) {
@@ -226,12 +228,14 @@
 
     try {
       var dataUrl = await fileToDataUrl(state.prepared.blob);
-      var name = state.server === 2 ? shortSlug(5) : NAME_INPUT.value.trim();
+      var typed = NAME_INPUT.value.trim();
+      var name = typed || shortSlug(state.server === 2 ? 5 : 7);
+      var days = Number(EXPIRY.value) || 0;
 
       var response = await fetch("/api/image-upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: dataUrl, name: name }),
+        body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days }),
       });
 
       var data = await response.json().catch(function () { return null; });
@@ -242,7 +246,22 @@
       RESULT.classList.add("show");
       RESULT_LINK.value = data.url;
       OPEN.href = data.url;
-      setStatus("Link berhasil dibuat. Salin dan pakai di mana saja.", "ok");
+      BADGE.textContent = days ? days + " hari" : "Permanen";
+
+      var until = "";
+      if (data.expiresAt) {
+        try {
+          until = new Date(data.expiresAt).toLocaleDateString("id-ID", {
+            day: "2-digit", month: "short", year: "numeric",
+          });
+        } catch (_) {}
+      }
+      setStatus(
+        until
+          ? "Link berhasil dibuat. Aktif sampai " + until + "."
+          : "Link berhasil dibuat. Salin dan pakai di mana saja.",
+        "ok"
+      );
 
       if (window.innerWidth < 900) {
         RESULT.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -288,12 +307,12 @@
       btn.classList.toggle("on", on);
       btn.setAttribute("aria-pressed", String(on));
     });
-    NAME_FIELD.classList.toggle("show", id === 1 && Boolean(state.prepared));
+    NAME_FIELD.classList.toggle("show", Boolean(state.prepared));
     if (state.prepared) {
       setStatus(
         id === 1
-          ? "Server 1: nama file bisa diatur sendiri."
-          : "Server 2: URL pendek otomatis, tanpa nama file.",
+          ? "Server 1: nama file bisa diatur, atau biarkan kosong untuk link otomatis."
+          : "Server 2: nama file bisa diatur; kosongkan untuk URL pendek otomatis.",
         "ok"
       );
     }

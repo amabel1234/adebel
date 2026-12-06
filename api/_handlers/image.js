@@ -1,7 +1,9 @@
+import { del } from "@vercel/blob";
 import { allowCors } from "../_lib/http.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const FILE_PATTERN = /^[a-z0-9-]{2,60}\.(?:jpg|jpeg|png|webp|gif)$/;
 
 async function redis(command) {
@@ -35,6 +37,21 @@ export default async function handler(req, res) {
     const meta = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!meta?.url) return done(res, 404, "Gambar tidak ditemukan.");
 
+    const expiresMs = meta.expiresAt ? Date.parse(meta.expiresAt) : 0;
+    const expiring = Number.isFinite(expiresMs) && expiresMs > 0;
+
+    if (expiring && expiresMs <= Date.now()) {
+      await redis(["del", `cdn:${file}`]).catch(() => undefined);
+      if (BLOB_TOKEN) {
+        try {
+          await del(meta.url, { token: BLOB_TOKEN });
+        } catch (_) {
+          /* biarkan blob terhapus nanti */
+        }
+      }
+      return done(res, 410, "Link ini sudah kedaluwarsa.");
+    }
+
     const upstream = await fetch(meta.url, { headers: { Accept: "image/*" } });
     if (!upstream.ok) return done(res, 404, "Gambar tidak dapat dimuat.");
 
@@ -45,7 +62,13 @@ export default async function handler(req, res) {
     res.setHeader("Content-Length", String(buffer.length));
     res.setHeader("Content-Disposition", "inline");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+    if (expiring) {
+      const remain = Math.max(0, Math.floor((expiresMs - Date.now()) / 1000));
+      res.setHeader("Expires", new Date(expiresMs).toUTCString());
+      res.setHeader("Cache-Control", `public, max-age=${Math.min(remain, 300)}, s-maxage=${Math.min(remain, 3600)}`);
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+    }
     if (req.method === "HEAD") return res.end();
     return res.end(buffer);
   } catch (error) {

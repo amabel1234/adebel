@@ -122,13 +122,17 @@
 
       .fld{display:grid;gap:7px}
       .fld > label{font:700 13.5px/1.5 var(--font-sans)}
-      .select-like{
-        display:flex;align-items:center;justify-content:space-between;gap:10px;
-        border:var(--line);background:var(--panel);
-        padding:11px 12px;min-height:44px;
+      .select-wrap{position:relative}
+      .select-wrap select{
+        width:100%;
+        appearance:none;-webkit-appearance:none;
+        border:var(--line);background:var(--panel);color:var(--ink);
+        padding:11px 38px 11px 12px;min-height:44px;
         font:600 14px/1.2 var(--font-sans);
+        border-radius:0;cursor:pointer;
       }
-      .select-like svg{width:15px;height:15px;flex:0 0 auto}
+      .select-wrap select:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
+      .select-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none}
 
       .drop{
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
@@ -298,9 +302,16 @@
           </div>
 
           <div class="fld">
-            <label>Masa aktif link</label>
-            <div class="select-like" aria-label="Masa aktif link: Permanen">
-              <span>Permanen</span>
+            <label for="cdExpiry">Masa aktif link</label>
+            <div class="select-wrap">
+              <select id="cdExpiry">
+                <option value="0">Permanen</option>
+                <option value="1">1 hari</option>
+                <option value="7">7 hari</option>
+                <option value="30">30 hari</option>
+                <option value="90">90 hari</option>
+                <option value="365">365 hari</option>
+              </select>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </div>
           </div>
@@ -333,7 +344,7 @@
       <section class="result" id="cdResult" aria-live="polite">
         <div class="result-head">
           <strong>Link siap dipakai</strong>
-          <span class="badge">Permanen</span>
+          <span class="badge" id="cdBadge">Permanen</span>
         </div>
         <div class="result-body">
           <div class="link-row">

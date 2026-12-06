@@ -138,6 +138,9 @@ export default async function handler(req, res) {
   }
 
   const ext = EXT_BY_MIME[mime];
+  const requestedDays = Number(payload?.expiresInDays);
+  const days = Number.isFinite(requestedDays) && requestedDays > 0 ? Math.min(365, Math.floor(requestedDays)) : 0;
+  const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
 
   try {
     const day = new Date().toISOString().slice(0, 10);
@@ -174,6 +177,7 @@ export default async function handler(req, res) {
         type: mime,
         size: buffer.length,
         at: new Date().toISOString(),
+        expiresAt,
       }),
     ]);
 
@@ -184,6 +188,8 @@ export default async function handler(req, res) {
       preview: `${SITE}/${file}`,
       size: buffer.length,
       type: mime,
+      days,
+      expiresAt,
     });
   } catch (error) {
     console.error("image-upload:", error);
