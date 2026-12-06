@@ -98,7 +98,7 @@
             '</div>' +
             '<div class="nxm-lead">' +
               '<p class="nxm-lead-main">Putar lagu favorit, simpan untuk didengar offline, dan ikuti lirik yang bergerak.</p>' +
-              '<p class="nxm-lead-sub">Ringan, tanpa iklan, bisa dipakai tanpa akun.</p>' +
+              '<p class="nxm-lead-sub">Ringan, tanpa iklan.</p>' +
             '</div>' +
             '<ul class="nxm-chips">' +
               '<li>' +
