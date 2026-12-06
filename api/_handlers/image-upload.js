@@ -91,8 +91,7 @@ function clientIp(req) {
 
 async function verifyTurnstile(token, ip, expectedAction) {
   if (!TURNSTILE_SECRET) return { ok: true, skipped: true };
-  // Soft mode: if token missing, allow upload (don't block users when widget fails to load)
-  if (!token) return { ok: true, skipped: true, reason: "missing-token" };
+  if (!token) return { ok: false, message: "Verifikasi keamanan wajib diselesaikan (token kosong)." };
   try {
     const body = new URLSearchParams();
     body.set("secret", TURNSTILE_SECRET);

@@ -31,9 +31,10 @@
   var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
   var state = { prepared: null, previewUrl: "", busy: false, server: 1, turnstileToken: "" };
-  window.onNixxTurnstile = function(token){ state.turnstileToken = String(token || ""); window.__nixxTurnstileToken = state.turnstileToken; };
-  window.onNixxTurnstileExpired = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; };
-  window.onNixxTurnstileError = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; };
+  state.turnstileError = "";
+  window.onNixxTurnstile = function(token){ state.turnstileToken = String(token || ""); window.__nixxTurnstileToken = state.turnstileToken; state.turnstileError = ""; console.log('Turnstile token OK'); };
+  window.onNixxTurnstileExpired = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; state.turnstileError = "expired"; };
+  window.onNixxTurnstileError = function(code){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; state.turnstileError = String(code||'error'); console.error('Turnstile error:', code); var s=document.getElementById('cdStatus'); if(s){ s.textContent='Verifikasi keamanan gagal ('+state.turnstileError+'). Coba refresh.'; s.className='status err'; } };
   // pick up token if callback fired before this script loaded
   if (window.__nixxTurnstileToken) state.turnstileToken = String(window.__nixxTurnstileToken);
   function resetTurnstile(){ state.turnstileToken = ""; try { if (window.turnstile) window.turnstile.reset(); } catch(e) {} }
@@ -409,9 +410,11 @@
     if (state.busy || gateBusy) return;
     gateBusy = true;
     try { await runVerification(); } finally { gateBusy = false; }
-    // If Turnstile widget produced a token, send it. If not, continue anyway (server decides).
-    if (window.turnstile && !state.turnstileToken) {
-      try { window.turnstile.reset(); } catch(e) {}
+    if (!state.turnstileToken) {
+      var code = state.turnstileError ? ' ('+state.turnstileError+')' : '';
+      setStatus('Selesaikan verifikasi keamanan dulu'+code+'. Kalau widget error, refresh halaman.', 'err');
+      try { if (window.turnstile) window.turnstile.reset(); } catch(e) {}
+      return;
     }
     await upload();
     resetTurnstile();
