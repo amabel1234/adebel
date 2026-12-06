@@ -82,6 +82,89 @@
     });
   }
 
+  function addFeatureHubLink() {
+    document.querySelectorAll(".nav-links, .mobile-links").forEach((nav) => {
+      if (nav.querySelector("[data-nixx-feature-link]")) return;
+      const link = document.createElement("a");
+      link.href = "#nixx-feature-hub";
+      link.textContent = "Fitur";
+      link.dataset.nixxFeatureLink = "true";
+      link.addEventListener("click", (event) => {
+        const target = document.querySelector("#nixx-feature-hub");
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      nav.appendChild(link);
+    });
+  }
+
+  const FEATURE_ICONS = {
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
+    code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13 4-2 16"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+
+  const FEATURES = [
+    { title: "Nixx CDN", tag: "BARU", desc: "Upload gambar, langsung dapat link pendek nixx.lol.", href: "/cdn", cta: "Buka upload", icon: "image" },
+    { title: "Nixx Music", tag: "GRATIS", desc: "Pemutar musik Android dengan lirik sinkron dan mode offline.", href: "/nixmusic", cta: "Lihat aplikasi", icon: "music" },
+    { title: "Lua Obfuscator", tag: "TOOL", desc: "Rapikan dan lindungi source Lua langsung di browser.", href: "#nixx-lua-obfuscator", cta: "Buka tool", icon: "code", anchor: true },
+    { title: "Slot fitur baru", tag: "SEGERA", desc: "Tempat fitur Nixx berikutnya. Mau fitur apa? Usul lewat Telegram.", href: "https://t.me/nixcooll", cta: "Usul fitur", icon: "plus", soon: true },
+  ];
+
+  function buildFeatureHub() {
+    const section = document.createElement("section");
+    section.id = "nixx-feature-hub";
+    section.className = "nxf-hub";
+    section.setAttribute("aria-label", "Pusat fitur Nixx");
+    const cards = FEATURES.map((item) => {
+      const external = /^https?:/i.test(item.href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const anchor = item.anchor ? ' data-nxf-anchor="true"' : "";
+      return '<a class="nxf-card' + (item.soon ? " is-soon" : "") + '" href="' + item.href + '"' + external + anchor + '>' +
+        '<span class="nxf-card-top"><span class="nxf-chip' + (item.soon ? " is-soon" : "") + '">' + item.tag + '</span>' +
+        '<span class="nxf-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span></span>' +
+        '<span class="nxf-icon">' + FEATURE_ICONS[item.icon] + '</span>' +
+        '<strong>' + item.title + '</strong>' +
+        '<p>' + item.desc + '</p>' +
+        '<span class="nxf-cta">' + item.cta + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
+      '</a>';
+    }).join("");
+    section.innerHTML =
+      '<div class="nxf-hub-inner">' +
+        '<div class="nxf-hub-head">' +
+          '<div>' +
+            '<span class="nxf-hub-eyebrow">PUSAT FITUR</span>' +
+            '<h2>Fitur Nixx,<br>tinggal pakai.</h2>' +
+            '<p>Upload gambar langsung dapat link, putar musik, dan pakai tools lain. Fitur baru bakal muncul di sini.</p>' +
+          '</div>' +
+          '<a class="nxf-hub-more" href="/cdn">Buka upload gambar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>' +
+        '</div>' +
+        '<div class="nxf-hub-grid">' + cards + '</div>' +
+      '</div>';
+    section.addEventListener("click", (event) => {
+      const link = event.target.closest?.("a[data-nxf-anchor]");
+      if (!link) return;
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return section;
+  }
+
+  function insertFeatureHub() {
+    const anchor = document.querySelector("main .marquee") || document.querySelector(".marquee") ||
+      document.querySelector("main .hero") || document.querySelector(".hero");
+    if (!anchor || !anchor.parentNode) return;
+    const existing = document.getElementById("nixx-feature-hub");
+    if (existing) {
+      if (existing.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", existing);
+      return;
+    }
+    anchor.insertAdjacentElement("afterend", buildFeatureHub());
+  }
+
   function addObfuscatorLink() {
     document.querySelectorAll(".nav-links, .mobile-links").forEach((nav) => {
       if (nav.querySelector("[data-nixx-obfuscator-link]")) return;
@@ -268,6 +351,8 @@
     addNavLink();
     addScriptStoreLink();
     addObfuscatorLink();
+    addFeatureHubLink();
+    insertFeatureHub();
     insertLicenseSection();
     insertRobloxAccessSection();
     insertAnnouncement();
@@ -405,6 +490,7 @@
 
     const nav=drawer.querySelector(".nixx-sidebar-nav");
     const links=[...navLinks.querySelectorAll("a")].map(a=>({href:a.getAttribute("href")||"#", text:a.textContent.trim()}));
+    if(!links.some(l=>l.href==="#nixx-feature-hub")) links.unshift({href:"#nixx-feature-hub", text:"Pusat Fitur"});
     if(!links.some(l=>l.href==="/cdn")) links.push({href:"/cdn", text:"Nixx CDN"});
     const key=links.map(l=>l.href+"|"+l.text).join("||");
     if(nav.dataset.key!==key){
