@@ -33,6 +33,10 @@
     {
       "source": "/convert",
       "destination": "/convert.html"
+    },
+    {
+      "source": "/speech",
+      "destination": "/speech.html"
     }
   ],
   "headers": [

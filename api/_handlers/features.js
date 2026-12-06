@@ -11,6 +11,7 @@ const DEFAULTS = [
   { id: "feat-music", title: "Nixx Music", tag: "GRATIS", desc: "Pemutar musik Android dengan lirik sinkron dan mode offline.", href: "/nixmusic", cta: "Lihat aplikasi", icon: "music", soon: false },
   { id: "feat-obfuscator", title: "Lua Obfuscator", tag: "TOOL", desc: "Rapikan dan lindungi source Lua langsung di browser.", href: "#nixx-lua-obfuscator", cta: "Buka tool", icon: "code", soon: false },
   { id: "feat-convert", title: "Konverter MP4 ↔ MP3", tag: "TOOL", desc: "Ubah video jadi MP3 atau bikin MP4 dari audio, langsung di HP.", href: "/convert", cta: "Buka tool", icon: "video", soon: false },
+  { id: "feat-speech", title: "Speech Tool", tag: "TOOL", desc: "Ubah teks jadi suara (TTS) atau suara jadi teks (STT), langsung di browser.", href: "/speech", cta: "Buka tool", icon: "video", soon: false },
 ];
 
 const redis = async (command) => {
