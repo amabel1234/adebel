@@ -117,7 +117,6 @@
     { id: "feat-cdn", title: "Nixx CDN", tag: "BARU", desc: "Upload gambar, langsung dapat link pendek nixx.lol.", href: "/cdn", cta: "Buka upload", icon: "image" },
     { id: "feat-music", title: "Nixx Music", tag: "GRATIS", desc: "Pemutar musik Android dengan lirik sinkron dan mode offline.", href: "/nixmusic", cta: "Lihat aplikasi", icon: "music" },
     { id: "feat-obfuscator", title: "Lua Obfuscator", tag: "TOOL", desc: "Rapikan dan lindungi source Lua langsung di browser.", href: "#nixx-lua-obfuscator", cta: "Buka tool", icon: "code" },
-    { id: "feat-slot", title: "Slot fitur baru", tag: "SEGERA", desc: "Tempat fitur Nixx berikutnya. Mau fitur apa? Usul lewat Telegram.", href: "https://t.me/nixcooll", cta: "Usul fitur", icon: "plus", soon: true },
   ];
 
   let FEATURES = DEFAULT_FEATURES.slice();
@@ -177,7 +176,7 @@
       const response = await fetch(`/api/features?ts=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json();
-      const list = Array.isArray(data?.features) ? data.features.filter((item) => item && item.title) : [];
+      const list = Array.isArray(data?.features) ? data.features.filter((item) => item && item.title && item.id !== "feat-slot") : [];
       if (!list.length) return;
       FEATURES = list;
       const existing = document.getElementById("nixx-feature-hub");
