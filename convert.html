@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Konverter MP4 ↔ MP3 — Nixx Tool</title>
+    <meta name="description" content="Ubah video jadi MP3 atau bikin video MP4 dari audio langsung di browser. File diproses di perangkat kamu, tanpa upload ke server." />
+    <meta name="theme-color" content="#ffe9f3" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.nixx.lol/convert" />
+    <meta property="og:site_name" content="Nixx Store" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Konverter MP4 ↔ MP3 — Nixx Tool" />
+    <meta property="og:description" content="Ambil audio dari video atau jadikan audio sebuah video MP4. Semua diproses di perangkat kamu." />
+    <meta property="og:url" content="https://www.nixx.lol/convert" />
+    <meta property="og:image" content="https://www.nixx.lol/assets/app/icon.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/assets/ncl-favicon.png?v=3" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --bg:#ffe9f3;
+        --ink:#170d13;
+        --muted:#8a6379;
+        --soft:#4a2f3f;
+        --panel:#fff8fc;
+        --panel-head:#ffd3e7;
+        --accent:#ff6fb5;
+        --accent-deep:#b0115e;
+        --danger:#c2185b;
+        --ok:#0d7a4f;
+        --line:2px solid var(--ink);
+        --font-sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-display:"Bricolage Grotesque", "Instrument Sans", sans-serif;
+        --font-mono:"JetBrains Mono", ui-monospace, "DM Mono", monospace;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0}
+      body{
+        min-height:100vh;
+        background:var(--bg);
+        color:var(--ink);
+        font:400 16px/1.6 var(--font-sans);
+        -webkit-font-smoothing:antialiased;
+        text-rendering:optimizeLegibility;
+      }
+      a{color:inherit}
+      button{font-family:inherit}
+      ::selection{background:var(--accent);color:var(--ink)}
+
+      .wrap{width:100%;max-width:760px;margin:0 auto;padding:0 22px}
+
+      /* ---------- header ---------- */
+      .top{background:var(--bg);border-bottom:var(--line)}
+      .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0}
+      .logo{display:inline-flex;align-items:center;gap:8px;font:800 21px/1 var(--font-display);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+      .logo-dot{width:10px;height:10px;background:var(--accent-deep);display:inline-block}
+      .logo span:last-child{color:var(--accent-deep)}
+      .lock{display:inline-flex;align-items:center;gap:8px;border:var(--line);background:var(--panel);padding:9px 13px;font:600 13.5px/1 var(--font-sans);white-space:nowrap}
+      .lock svg{width:16px;height:16px}
+
+      /* ---------- intro ---------- */
+      .intro{padding:52px 0 36px}
+      .intro h1{
+        margin:0;
+        font:800 clamp(44px, 8.2vw, 66px)/0.98 var(--font-display);
+        letter-spacing:-.045em;
+      }
+      .intro h1 .ln{display:block;padding-bottom:6px}
+      .intro h1 mark{
+        background:var(--accent);
+        color:var(--ink);
+        padding:0 .14em;
+        box-decoration-break:clone;
+        -webkit-box-decoration-break:clone;
+      }
+      .intro p{margin:18px 0 0;max-width:540px;font-size:17px;line-height:1.65;color:var(--soft)}
+
+      /* ---------- panel ---------- */
+      .panel{
+        border:var(--line);
+        background:var(--panel);
+        box-shadow:8px 8px 0 var(--ink);
+      }
+      .panel-head{
+        display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;
+        padding:12px 18px;
+        background:var(--panel-head);
+        border-bottom:1.5px solid var(--ink);
+      }
+      .tags{display:flex;gap:6px;flex-wrap:wrap}
+      .tag{
+        font:700 12px/1.2 var(--font-mono);
+        padding:3px 8px;
+        background:var(--panel);
+        border:1.5px solid var(--ink);
+      }
+      .max{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+      .max svg{width:16px;height:16px}
+
+      .panel-body{display:grid;gap:18px;padding:22px}
+
+      .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .mode{
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+        min-height:58px;padding:10px 14px;
+        border:var(--line);background:var(--panel);color:var(--ink);
+        box-shadow:3px 3px 0 var(--ink);
+        font:700 14.5px/1.2 var(--font-sans);
+        cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+      }
+      .mode b{font-weight:700}
+      .mode span{font:600 11.5px/1.3 var(--font-mono);color:var(--muted)}
+      .mode:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+      .mode.on{background:var(--ink);color:var(--bg);box-shadow:1px 1px 0 var(--ink)}
+      .mode.on span{color:rgba(255,248,252,.72)}
+      .mode:focus-visible,.drop:focus-visible,.upload:focus-visible,.download:focus-visible,.ghost:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
+
+      .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .fld{display:grid;gap:7px}
+      .fld.hidden{display:none}
+      .fld > label{font:700 13.5px/1.5 var(--font-sans)}
+      .select-wrap{position:relative}
+      .select-wrap select{
+        width:100%;
+        appearance:none;-webkit-appearance:none;
+        border:var(--line);background:var(--panel);color:var(--ink);
+        padding:11px 38px 11px 12px;min-height:44px;
+        font:600 14px/1.2 var(--font-sans);
+        border-radius:0;cursor:pointer;
+      }
+      .select-wrap select:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
+      .select-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none}
+
+      .trim{display:grid;gap:7px}
+      .trim > span{font:700 13.5px/1.5 var(--font-sans)}
+      .trim-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .trim-row label{display:flex;align-items:center;gap:8px;border:var(--line);background:var(--bg);padding:0 12px;min-height:44px}
+      .trim-row label > span{font:600 12px/1 var(--font-mono);color:var(--muted);white-space:nowrap}
+      .trim-row input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:700 13px/1.2 var(--font-mono);padding:10px 0}
+      .trim-row input::placeholder{color:#c79ab3;font-weight:400}
+      .trim-hint{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+      .drop{
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+        text-align:center;min-height:214px;
+        padding:36px 18px;
+        border:2px dashed var(--ink);
+        background:var(--bg);
+        cursor:pointer;
+        transition:background .16s ease,border-color .16s ease;
+      }
+      .drop:hover,.drop:focus-visible{background:#ffe0ee}
+      .drop.dragging{background:#ffd2e6;border-style:solid}
+      .drop-icon{
+        width:62px;height:62px;
+        display:grid;place-items:center;
+        background:var(--accent);
+        border:var(--line);
+        box-shadow:4px 4px 0 var(--ink);
+        margin-bottom:8px;
+      }
+      .drop-icon svg{width:30px;height:30px}
+      .drop.has-file .drop-icon{display:none}
+      .drop-title{font:800 22px/1.2 var(--font-display);letter-spacing:-.02em;max-width:100%;overflow-wrap:anywhere}
+      .drop.has-file .drop-title{font-size:17px}
+      .drop-sub{max-width:360px;font-size:14.5px;line-height:1.6;color:var(--soft)}
+      .drop-meta{display:none;font:600 12px/1.4 var(--font-mono);color:var(--muted)}
+      .drop.has-file .drop-meta{display:block}
+
+      .upload{
+        width:100%;
+        padding:14px 16px;
+        border:var(--line);
+        background:var(--accent);
+        color:var(--ink);
+        box-shadow:5px 5px 0 var(--ink);
+        font:800 14.5px/1.2 var(--font-sans);
+        cursor:pointer;
+        transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+      }
+      .upload:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+      .upload:disabled{opacity:.55;cursor:not-allowed;box-shadow:5px 5px 0 rgba(18,18,18,.35)}
+
+      .progress{display:none;height:12px;border:var(--line);background:var(--bg);overflow:hidden}
+      .progress.show{display:block}
+      .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .18s linear}
+
+      .status{min-height:21px;margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+      .status.ok{color:var(--accent-deep);font-weight:600}
+      .status.err{color:var(--danger);font-weight:600}
+
+      /* ---------- result ---------- */
+      .result{display:none;margin-top:18px;border:var(--line);background:var(--panel);box-shadow:8px 8px 0 var(--ink)}
+      .result.show{display:block}
+      .result-head{
+        display:flex;align-items:center;justify-content:space-between;gap:10px;
+        padding:12px 16px;background:var(--panel-head);border-bottom:1.5px solid var(--ink);
+      }
+      .result-head strong{font:800 15px/1.2 var(--font-display);letter-spacing:-.01em}
+      .badge{font:700 10.5px/1 var(--font-mono);padding:5px 8px;border:1.5px solid var(--ink);background:var(--accent)}
+      .result-body{display:grid;gap:14px;padding:16px}
+      .fileinfo{display:grid;gap:2px;border:1.5px dashed var(--ink);background:var(--bg);padding:11px 13px}
+      .fileinfo strong{font:800 15px/1.3 var(--font-sans);overflow-wrap:anywhere}
+      .fileinfo span{font:600 12px/1.4 var(--font-mono);color:var(--muted)}
+      .result-actions{display:flex;gap:8px;flex-wrap:wrap}
+      .download{
+        flex:1 1 180px;
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        padding:13px 16px;border:var(--line);background:var(--accent);color:var(--ink);
+        font:800 14px/1.1 var(--font-sans);text-decoration:none;cursor:pointer;
+        box-shadow:4px 4px 0 var(--ink);
+        transition:transform .12s ease,box-shadow .12s ease;
+      }
+      .download:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+      .download svg{width:17px;height:17px}
+      .ghost{
+        display:inline-flex;align-items:center;justify-content:center;gap:7px;
+        padding:9px 13px;border:var(--line);background:var(--panel);color:var(--ink);
+        font:700 12.5px/1 var(--font-sans);text-decoration:none;cursor:pointer;
+        box-shadow:2px 2px 0 var(--ink);
+      }
+      .ghost:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+
+      /* ---------- verification gate ---------- */
+      .check{
+        position:fixed;inset:0;z-index:60;
+        display:grid;place-items:center;padding:22px;
+        background:rgba(23,13,19,.58);
+        opacity:0;visibility:hidden;
+        transition:opacity .2s ease,visibility .2s ease;
+      }
+      .check.show{opacity:1;visibility:visible}
+      .check-card{
+        width:min(400px,100%);
+        background:var(--panel);
+        border:var(--line);
+        box-shadow:8px 8px 0 var(--ink);
+        padding:26px 22px;
+        text-align:center;
+      }
+      .check-ico{
+        width:64px;height:64px;margin:0 auto 15px;
+        display:grid;place-items:center;
+        background:var(--accent);color:var(--ink);
+        border:var(--line);box-shadow:4px 4px 0 var(--ink);
+        border-radius:50%;
+        animation:pulse 1.3s ease-in-out infinite;
+      }
+      .check-ico svg{width:30px;height:30px}
+      .check-ico .tick{display:none}
+      .check.ok .check-ico{animation:none;background:#c9f5df;color:var(--ok)}
+      .check.ok .check-ico .spin{display:none}
+      .check.ok .check-ico .tick{display:block}
+      .check-card strong{display:block;font:800 20px/1.2 var(--font-display);letter-spacing:-.02em}
+      .check-card p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--soft)}
+      .check-bar{height:10px;margin-top:18px;border:var(--line);background:var(--bg);overflow:hidden}
+      .check-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .14s linear}
+      .check.ok .check-bar i{background:#7bd8ad}
+      @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+      .notice{
+        margin:26px 0 0;padding:13px 16px;
+        border:1.5px dashed var(--ink);background:var(--panel);
+        font-size:13px;line-height:1.6;color:var(--soft);
+      }
+      .notice b{color:var(--ink)}
+
+      /* ---------- footer ---------- */
+      .foot{
+        display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;
+        margin-top:34px;padding:22px 0 36px;
+        border-top:var(--line);
+        color:var(--muted);font-size:14px;
+      }
+      .foot a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+      @media (max-width:620px){
+        .wrap{padding:0 16px}
+        .intro{padding:38px 0 28px}
+        .panel{box-shadow:6px 6px 0 var(--ink)}
+        .panel-body{padding:16px;gap:16px}
+        .panel-head{padding:10px 14px}
+        .result{box-shadow:6px 6px 0 var(--ink)}
+        .mode{font-size:13.5px;padding:9px 10px;min-height:54px}
+        .mode span{font-size:10.5px}
+        .drop{min-height:190px;padding:30px 14px}
+        .drop-title{font-size:20px}
+        .foot{padding-bottom:28px}
+        .check-card{box-shadow:6px 6px 0 var(--ink)}
+      }
+      @media (max-width:420px){
+        .modes,.opts,.trim-row{grid-template-columns:1fr}
+        .mode span{display:none}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="logo" href="/" aria-label="Nixx Store"><span class="logo-dot" aria-hidden="true"></span>tool<span>.nixx</span></a>
+        <span class="lock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.3 2.3L15.5 9.5"/></svg>
+          100% lokal
+        </span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <h1><span class="ln">Video jadi MP3,</span><span class="ln"><mark>audio jadi video.</mark></span></h1>
+        <p>Pilih file, atur formatnya, lalu unduh hasilnya. Semua diproses di perangkat kamu — file nggak dikirim ke server.</p>
+      </section>
+
+      <section class="panel" aria-label="Konverter media">
+        <div class="panel-head">
+          <div class="tags">
+            <span class="tag">MP4</span>
+            <span class="tag">MP3</span>
+            <span class="tag">MOV</span>
+            <span class="tag">M4A</span>
+            <span class="tag">WAV</span>
+            <span class="tag">WEBM</span>
+          </div>
+          <span class="max">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+            Maks. 250 MB
+          </span>
+        </div>
+
+        <div class="panel-body">
+          <div class="modes" role="group" aria-label="Pilih mode konversi">
+            <button type="button" class="mode on" data-mode="mp3" aria-pressed="true">
+              <b>MP4 → MP3</b>
+              <span>Ambil suaranya</span>
+            </button>
+            <button type="button" class="mode" data-mode="mp4" aria-pressed="false">
+              <b>MP3 → MP4</b>
+              <span>Jadikan video</span>
+            </button>
+          </div>
+
+          <div class="opts">
+            <div class="fld" id="cvBitrateWrap">
+              <label for="cvBitrate">Kualitas MP3</label>
+              <div class="select-wrap">
+                <select id="cvBitrate">
+                  <option value="128">128 kbps — hemat</option>
+                  <option value="192" selected>192 kbps — seimbang</option>
+                  <option value="320">320 kbps — terbaik</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="fld hidden" id="cvResWrap">
+              <label for="cvRes">Resolusi video</label>
+              <div class="select-wrap">
+                <select id="cvRes">
+                  <option value="720" selected>720p — ringan</option>
+                  <option value="1080">1080p — tajam</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="trim">
+            <span>Potong durasi (opsional)</span>
+            <div class="trim-row">
+              <label><span>Mulai</span><input id="cvStart" placeholder="0:00" inputmode="numeric" autocomplete="off" spellcheck="false" /></label>
+              <label><span>Selesai</span><input id="cvEnd" placeholder="akhir" inputmode="numeric" autocomplete="off" spellcheck="false" /></label>
+            </div>
+            <p class="trim-hint">Kosongkan kalau mau mengambil seluruh durasi. Format: 1:30 atau 90.</p>
+          </div>
+
+          <div class="drop" id="cvDrop" role="button" tabindex="0" aria-controls="cvFile" aria-label="Seret atau pilih video atau audio">
+            <input type="file" id="cvFile" accept="video/*,audio/*,.mp4,.mp3,.mov,.m4a,.wav,.webm,.mkv,.aac,.ogg,.opus,.flac" hidden />
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+            </span>
+            <strong class="drop-title" id="cvDropTitle">Pilih video atau audio</strong>
+            <span class="drop-sub" id="cvDropSub">atau seret file ke sini — MP4, MOV, WEBM, MP3, M4A, WAV</span>
+            <span class="drop-meta" id="cvDropMeta"></span>
+          </div>
+
+          <button type="button" class="upload" id="cvGo" disabled>Konversi ke MP3</button>
+          <div class="progress" id="cvProgress" aria-hidden="true"><i></i></div>
+          <p class="status" id="cvStatus" aria-live="polite">Pilih file dulu untuk mulai.</p>
+        </div>
+      </section>
+
+      <section class="result" id="cvResult" aria-live="polite">
+        <div class="result-head">
+          <strong>Hasil konversi</strong>
+          <span class="badge" id="cvBadge">MP3</span>
+        </div>
+        <div class="result-body">
+          <div class="fileinfo">
+            <strong id="cvResultName">-</strong>
+            <span id="cvResultMeta"></span>
+          </div>
+          <div class="result-actions">
+            <a class="download" id="cvDownload" href="#" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Download
+            </a>
+            <button type="button" class="ghost" id="cvAgain">Konversi lagi</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="notice">Catatan: tool ini <b>bukan pengunduh YouTube</b>. Pakai video atau audio milikmu sendiri, atau file yang kamu punya izinnya.</p>
+
+      <footer class="foot">
+        <span>Dibuat oleh <a href="https://t.me/nixcooll" target="_blank" rel="noopener noreferrer">NixxYES</a></span>
+        <span>File diproses di perangkat kamu</span>
+      </footer>
+    </main>
+
+    <div class="check" id="cvCheck" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Verifikasi unduhan">
+      <div class="check-card">
+        <div class="check-ico" aria-hidden="true">
+          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7" /></svg>
+        </div>
+        <strong id="cvCheckTitle">Memeriksa koneksi aman…</strong>
+        <p id="cvCheckSub">Sebentar ya, kami memastikan unduhan ini aman.</p>
+        <div class="check-bar" aria-hidden="true"><i id="cvCheckBar"></i></div>
+      </div>
+    </div>
+
+    <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai konverter.</p></noscript>
+    <script type="module" src="/convert.js?v=20261206a"></script>
+  </body>
+</html>
