@@ -104,7 +104,9 @@ async function verifyTurnstile(token, ip, expectedAction) {
     });
     const data = await r.json().catch(() => null);
     if (!data || !data.success) {
-      return { ok: false, message: "Verifikasi keamanan gagal. Coba lagi." };
+      const codes = (data && data["error-codes"]) ? data["error-codes"].join(",") : "unknown";
+      console.error("turnstile fail:", codes, "host=", data && data.hostname, "action=", data && data.action);
+      return { ok: false, message: "Verifikasi keamanan gagal (" + codes + "). Coba lagi." };
     }
     const host = String(data.hostname || "").toLowerCase();
     if (host && !/(^|\.)nixx\.lol$/.test(host) && host !== "localhost") {
