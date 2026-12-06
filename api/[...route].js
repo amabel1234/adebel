@@ -19,6 +19,7 @@ const routes = {
   "/api/scripts": () => import("./_handlers/scripts.js"),
   "/api/scripts-file": () => import("./_handlers/scripts-file.js"),
   "/api/testimonials": () => import("./_handlers/testimonials.js"),
+  "/api/tts": () => import("./_handlers/tts.js"),
 };
 
 export default async function handler(req, res) {

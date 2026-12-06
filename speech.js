@@ -1,203 +1,104 @@
 (function () {
   "use strict";
 
-  // --- TTS (Text-to-Speech) ---
   const ttsInput = document.getElementById("tts-input");
   const btnTTS = document.getElementById("btn-tts");
   const ttsStatus = document.getElementById("tts-status");
-  const ttsResult = document.querySelector(".tts-result");
   const ttsAudio = document.querySelector(".tts-audio");
   const ttsDownload = document.getElementById("tts-download");
-  const voiceOpts = document.querySelectorAll(".voice-opt");
   const rateSelect = document.getElementById("rate");
 
-  // State
-  let uttterance = null;
-  let voices = [];
-  let voicesLoaded = false;
+  let currentAudioUrl = "";
+  let busy = false;
 
-  // Icons
-  const icons = {
-    id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><circle cx="6" cy="6" r="5"/></svg>',
-  };
+  function setStatus(text, kind) {
+    ttsStatus.textContent = text;
+    ttsStatus.className = "tts-status" + (kind ? " " + kind : "");
+  }
 
-  // 1. Load voices IMMEDIATELY when script runs
-  function initVoices() {
-    voices = speechSynthesis.getVoices();
-    voicesLoaded = true;
-    // Set default voice based on cached list
-    if (voices.length > 0) {
-      setVoiceFromCache("id-ID");
+  function revokeAudio() {
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = "";
     }
-    // Check again later in case voices load asynchronously
-    setTimeout(() => {
-      const newVoices = speechSynthesis.getVoices();
-      if (newVoices.length > voices.length) {
-        voices = newVoices;
-        voicesLoaded = true;
-        setVoiceFromCache("id-ID");
-      }
-    }, 5000); // check again after 5s
   }
 
-  // Apply voice from cache
-  function setVoiceFromCache(voiceName) {
-    voicesLoaded = true;
-    voiceOpts.forEach((opt) => opt.classList.toggle("active", opt.dataset.voice === voiceName));
-    localStorage.setItem("nixx-tts-voice", voiceName);
-    const selected = voices.find((v) => v.name.toLowerCase().includes(voiceName.replace("-id", ""))) || voices[0];
-    // Store for later use in generateTTS
-    window.__nixxSelectedVoice = selected;
-  }
-
-  // Run on startup
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initVoices);
-  } else {
-    initVoices();
-  }
-
-  // 2. Set voice UI
-  function setVoice(voice) {
-    voicesLoaded = true;
-    voiceOpts.forEach((opt) => opt.classList.toggle("active", opt.dataset.voice === voice));
-    localStorage.setItem("nixx-tts-voice", voice);
-  }
-
-  // Ensure voices check every 10 seconds
-  setInterval(initVoices, 10000);
-
-  // --- TTS Generation ---
-  const hasTTS = typeof speechSynthesis !== "undefined";
-
-  if (!hasTTS) {
-    ttsStatus.textContent = "Browser ini nggak dukung Web Speech API.";
-    btnTTS.disabled = true;
-    ttsStatus.className = "tts-status err";
-  }
-
-  btnTTS.addEventListener("click", function () {
+  async function generateTTS() {
     const text = ttsInput.value.trim();
     if (!text) {
-      ttsStatus.textContent = "Masukkan teks dulu.";
-      ttsStatus.className = "tts-status err";
+      setStatus("Masukkan teks dulu.", "err");
       return;
     }
-    if (text.length > 3000) {
-      ttsStatus.textContent = "Teks terlalu panjang (max 3000 karakternya).";
-      ttsStatus.className = "tts-status err";
+    if (text.length > 1200) {
+      setStatus("Teks terlalu panjang (maks 1200 karakter).", "err");
       return;
     }
+    if (busy) return;
 
-    // If voices not yet loaded, try anyway with first available
-    if (!voicesLoaded) {
-      ttsStatus.textContent = "Mengekstrak voice browser…";
-      ttsStatus.className = "tts-status ok";
-      // Proceed anyway, synth will use first available voice
-    }
+    busy = true;
+    btnTTS.disabled = true;
+    ttsDownload.style.display = "none";
+    setStatus("Membuat suara...", "");
 
-    ttsStatus.textContent = "Menyanyati…";
-    ttsStatus.className = "tts-status ok";
-
-    // Cancel any ongoing speech
-    if (utttterance) {
-      speechSynthesis.cancel();
-    }
-
-    // Create utterance
-    uttterance = new SpeechSynthesisUtterance(text);
-    uttterance.lang = "id-ID";        // Bahasa Indonesia
-    uttterance.rate = parseFloat(rateSelect.value);
-    uttterance.volume = 1;
-    uttterance.pitch = 1;
-
-    // Use cached voice or first available
-    const selectedVoice = window.__nixxSelectedVoice || voices[0] || speechSynthesis.getVoices()[0];
-    if (selectedVoice) {
-      uttterance.voice = selectedVoice;
-    }
-
-    // Events
-    uttterance.onend = function () {
-      ttsStatus.textContent = "Selesai.";
-      ttsStatus.className = "tts-status ok";
-      // Enable download immediately after speech ends
-      ttsDownload.style.display = "inline-block";
-      ttsDownload.href = "";
-    };
-
-    uttterance.onerror = function (e) {
-      ttsStatus.textContent = "Gagal: " + (e.error || "tidak diketahui");
-      ttsStatus.className = "tts-status err";
-      ttsDownload.style.display = "none";
-    };
-
-    uttterance.onstart = function () {
-      // Show download will be available after end
-      ttsStatus.textContent = "Sedang diputar, download akan muncul setelah selesai.";
-      ttsStatus.className = "tts-status ok";
-    };
-
-    // Speak!
     try {
-      speechSynthesis.speak(uttterance);
-    } catch (e) {
-      ttsStatus.textContent = "Error memulai pembacaan: " + e.message;
-      ttsStatus.className = "tts-status err";
-      ttsDownload.style.display = "none";
-    }
+      revokeAudio();
+      const res = await fetch("/api/tts?lang=id&text=" + encodeURIComponent(text), {
+        method: "GET",
+        headers: { "Accept": "audio/mpeg" },
+      });
 
-    // Auto-enable download after 2 seconds if not already enabled
-    setTimeout(function () {
-      if (ttsDownload.style.display !== "inline-block") {
-        ttsDownload.style.display = "inline-block";
-        ttsDownload.href = "#";
-        ttsDownload.textContent = "Download MP3 (sudah diputar)";
-        ttsStatus.textContent = "Audio sudah diputar, klik Download untuk menyimpan.";
-        ttsStatus.className = "tts-status ok";
+      if (!res.ok) {
+        let msg = "Gagal membuat suara.";
+        try {
+          const j = await res.json();
+          msg = j.message || msg;
+        } catch {
+          const t = await res.text().catch(() => "");
+          if (t) msg = t.slice(0, 160);
+        }
+        throw new Error(msg);
       }
-    }, 2000);
-  });
 
-  // Enable/disable button based on input
-  ttsInput.addEventListener("input", function () {
-    btnTTS.disabled = !ttsInput.value.trim();
-  });
+      const blob = await res.blob();
+      if (!blob || blob.size < 100) throw new Error("Audio kosong. Coba lagi.");
 
-  // --- Download Handler ---
-  ttsDownload.addEventListener("click", function (e) {
-    e.preventDefault();
-    if (!uttterance) {
-      ttsStatus.textContent = "Belum ada suara yang diputar.";
-      ttsStatus.className = "tts-status err";
-      return;
-    }
-    // Trigger immediate re-speak to get audio for download
-    speechSynthesis.cancel();
-    const quickText = ttsInput.value.trim() || "nixx speech";
-    const quickUtterance = new SpeechSynthesisUtterance(quickText);
-    if (uttterance.voice) quickUtterance.voice = uttterance.voice;
-    quickUtterance.lang = "id-ID";
-    quickUtterance.rate = uttterance.rate;
-    quickUtterance.volume = uttterance.volume;
+      currentAudioUrl = URL.createObjectURL(blob);
+      ttsAudio.src = currentAudioUrl;
+      ttsAudio.playbackRate = parseFloat(rateSelect.value || "1") || 1;
+      ttsAudio.load();
 
-    // Speak quickly
-    speechSynthesis.speak(quickUtterance);
-
-    // Wait a moment then enable download link with dummy URL
-    setTimeout(function () {
-      ttsDownload.href = "data:audio/mpeg;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAZGF0Yg==";
+      ttsDownload.href = currentAudioUrl;
       ttsDownload.download = "nixx-speech-" + Date.now() + ".mp3";
-      ttsDownload.textContent = "Simpan Audio";
       ttsDownload.style.display = "inline-block";
-      ttsStatus.textContent = "Audio sudah diputar, klik di atas untuk menyimpan file MP3.";
-      ttsStatus.className = "tts-status ok";
-    }, 800);
-  });
+      ttsDownload.textContent = "Download MP3";
 
-  // Input handler
+      setStatus("Selesai. Audio siap diputar / diunduh.", "ok");
+
+      // Try to play
+      try {
+        await ttsAudio.play();
+      } catch (playErr) {
+        // Autoplay blocked; user can press play manually
+        setStatus("Audio siap. Klik tombol play untuk mendengar, atau download MP3.", "ok");
+      }
+    } catch (e) {
+      console.error("TTS error:", e);
+      setStatus("Gagal: " + (e.message || "tidak diketahui"), "err");
+    } finally {
+      busy = false;
+      btnTTS.disabled = !ttsInput.value.trim();
+    }
+  }
+
+  btnTTS.addEventListener("click", generateTTS);
+
   ttsInput.addEventListener("input", function () {
     btnTTS.disabled = !ttsInput.value.trim();
+  });
+
+  rateSelect.addEventListener("change", function () {
+    const r = parseFloat(rateSelect.value || "1") || 1;
+    ttsAudio.playbackRate = r;
   });
 
   // --- STT (Speech-to-Text) ---
@@ -209,77 +110,96 @@
   const sttCopy = document.getElementById("stt-copy");
   const sttSave = document.getElementById("stt-save");
 
-  // Check if STT is supported
+  function setSttStatus(text, kind) {
+    sttStatus.textContent = text;
+    sttStatus.className = "stt-status" + (kind ? " " + kind : "");
+  }
+
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const sttSupported = typeof SpeechRecognition !== "undefined";
 
-  if (sttSupported) {
+  if (sttSupported && sttSection) {
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = "id-ID"; // Bahasa Indonesia default
+    recognition.interimResults = true;
+    recognition.lang = "id-ID";
 
-    // Fungsi mulai rekam
-    function startRecognition() {
-      sttStatus.textContent = "Mendengarkan…";
-      sttStatus.className = "stt-status listening";
-      recognition.start();
-    }
+    let finalText = "";
 
-    // Fungsi hentikan rekam
-    function stopRecognition() {
-      recognition.stop();
-      sttStatus.textContent = "Selesai.";
-      sttStatus.className = "stt-status ready";
-    }
-
-    // Saat speech terdeteksi
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      sttTranscript.value = transcript;
-      sttStatus.textContent = "Diteteksi: " + transcript;
-      sttStatus.className = "stt-status ready";
-      sttCopy.disabled = false;
-      sttSave.disabled = false;
-    };
-
-    recognition.onerror = (event) => {
-      sttStatus.textContent = "Error mendengarkan: " + (event.error || "tidak diketahui");
-      sttStatus.className = "stt-status err";
-      sttCopy.disabled = true;
-      sttSave.disabled = true;
-    };
-
-    // Saat mulai diklik
-    sttStart.addEventListener("click", startRecognition);
-
-    // Saat stop diklik
-    sttStop.addEventListener("click", stopRecognition);
-
-    // Copy ke clipboard
-    sttCopy.addEventListener("click", async () => {
-      const text = sttTranscript.value;
-      if (!text) return;
+    sttStart.addEventListener("click", function () {
+      finalText = sttTranscript.value ? sttTranscript.value + " " : "";
       try {
-        await navigator.clipboard.writeText(text);
-        alert("Teks sudah disalin!");
-      } catch (err) {
-        // Fallback lama
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        alert("Teks sudah disalin (metode lama).");
+        recognition.start();
+        setSttStatus("Mendengarkan...", "listening");
+        sttStart.disabled = true;
+        sttStop.disabled = false;
+      } catch (e) {
+        setSttStatus("Gagal mulai rekam: " + (e.message || "unknown"), "err");
       }
     });
 
-    // Simpan ke file .txt
-    sttSave.addEventListener("click", () => {
-      const text = sttTranscript.value;
+    sttStop.addEventListener("click", function () {
+      try { recognition.stop(); } catch {}
+      sttStart.disabled = false;
+      sttStop.disabled = true;
+      setSttStatus("Dihentikan.", "ready");
+    });
+
+    recognition.onresult = function (event) {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += t + " ";
+        else interim += t;
+      }
+      sttTranscript.value = (finalText + interim).trim();
+      sttCopy.disabled = !sttTranscript.value.trim();
+      sttSave.disabled = !sttTranscript.value.trim();
+    };
+
+    recognition.onend = function () {
+      sttStart.disabled = false;
+      sttStop.disabled = true;
+      if (sttTranscript.value.trim()) setSttStatus("Selesai.", "ready");
+      else setSttStatus("Tidak ada suara terdeteksi.", "err");
+    };
+
+    recognition.onerror = function (event) {
+      sttStart.disabled = false;
+      sttStop.disabled = true;
+      const err = event.error || "unknown";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        setSttStatus("Izin mikrofon ditolak. Izinkan mikrofon di browser lalu coba lagi.", "err");
+      } else if (err === "no-speech") {
+        setSttStatus("Tidak ada suara terdeteksi. Coba lagi.", "err");
+      } else if (err === "network") {
+        setSttStatus("Error jaringan. Cek koneksi internet / izin mikrofon, lalu coba lagi.", "err");
+      } else {
+        setSttStatus("Error: " + err, "err");
+      }
+    };
+
+    sttCopy.addEventListener("click", async function () {
+      const text = sttTranscript.value.trim();
       if (!text) return;
-      const blob = new Blob([text], { type: "text/plain" });
+      try {
+        await navigator.clipboard.writeText(text);
+        setSttStatus("Teks disalin.", "ready");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setSttStatus("Teks disalin.", "ready");
+      }
+    });
+
+    sttSave.addEventListener("click", function () {
+      const text = sttTranscript.value.trim();
+      if (!text) return;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -287,15 +207,8 @@
       a.click();
       URL.revokeObjectURL(url);
     });
-  } else {
-    // Kalau browser nggak dukung STT, sembunyikan section STT
-    sttSection.style.display = "none";
-    document.querySelector(".tts-section").style.gridTemplateRows = "auto 1fr";
+  } else if (sttSection) {
+    setSttStatus("Browser ini tidak mendukung Speech-to-Text.", "err");
+    if (sttStart) sttStart.disabled = true;
   }
-
-  // Inisialisasi
-  ttsInput.addEventListener("input", function () {
-    btnTTS.disabled = !ttsInput.value.trim();
-  });
-
 })();
