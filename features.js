@@ -140,12 +140,10 @@
       const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
       const icon = FEATURE_ICONS[item.icon] || FEATURE_ICONS.star;
       return '<a class="nxf-card' + (item.soon ? " is-soon" : "") + '" href="' + escapeHtml(href) + '"' + external + '>' +
-        '<span class="nxf-card-top"><span class="nxf-chip' + (item.soon ? " is-soon" : "") + '">' + escapeHtml(item.tag || "") + '</span>' +
-        '<span class="nxf-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span></span>' +
+        (item.tag ? '<span class="nxf-card-top"><span class="nxf-chip' + (item.soon ? " is-soon" : "") + '">' + escapeHtml(item.tag) + '</span></span>' : "") +
         '<span class="nxf-icon">' + icon + '</span>' +
         '<strong>' + escapeHtml(item.title || "") + '</strong>' +
         '<p>' + escapeHtml(item.desc || "") + '</p>' +
-        '<span class="nxf-cta">' + escapeHtml(item.cta || "Buka") + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>' +
       '</a>';
     }).join("");
     section.innerHTML =
