@@ -99,7 +99,7 @@ export default async function handler(req, res) {
     /^https:\/\/(www\.)?nixx\.lol$/i.test(origin) ||
     /^http:\/\/localhost(:\d+)?$/i.test(origin);
   if (!originOk) {
-    return json(res, 403, { ok: false, message: "Upload hanya bisa dari halaman Nixx." });
+    return json(res, 403, { ok: false, message: "Upload hanya bisa lewat situs ini." });
   }
 
   if (!BLOB_TOKEN) {

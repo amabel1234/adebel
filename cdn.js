@@ -3,43 +3,61 @@
 
   var DROP = document.getElementById("cdDrop");
   var FILE_INPUT = document.getElementById("cdFile");
-  var PREVIEW = document.getElementById("cdPreview");
   var PREVIEW_IMG = document.getElementById("cdPreviewImg");
-  var FILE_NAME = document.getElementById("cdFileName");
-  var FILE_META = document.getElementById("cdFileMeta");
-  var CHANGE = document.getElementById("cdChange");
+  var DROP_TITLE = document.getElementById("cdDropTitle");
+  var DROP_SUB = document.getElementById("cdDropSub");
+  var DROP_META = document.getElementById("cdDropMeta");
+  var NAME_FIELD = document.getElementById("cdNameField");
   var NAME_INPUT = document.getElementById("cdName");
   var EXT_LABEL = document.getElementById("cdExt");
   var UPLOAD = document.getElementById("cdUpload");
   var STATUS = document.getElementById("cdStatus");
+  var SERVERS = Array.prototype.slice.call(document.querySelectorAll(".srv"));
 
   var RESULT = document.getElementById("cdResult");
-  var RESULT_IMG = document.getElementById("cdResultImg");
   var RESULT_LINK = document.getElementById("cdResultLink");
   var COPY = document.getElementById("cdCopy");
   var OPEN = document.getElementById("cdOpen");
   var AGAIN = document.getElementById("cdAgain");
 
-  var HISTORY = document.getElementById("cdHistory");
-  var HISTORY_LIST = document.getElementById("cdHistoryList");
+  var DROP_TITLE_DEFAULT = DROP_TITLE.textContent;
+  var DROP_SUB_DEFAULT = DROP_SUB.textContent;
 
-  var HISTORY_KEY = "nixx-cdn-history";
-  var MAX_RAW = 25 * 1024 * 1024;
+  var MAX_RAW = 15 * 1024 * 1024;
   var MAX_STORED = 2_600_000;
 
-  var state = { prepared: null, previewUrl: "", busy: false };
+  var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
-  var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  var state = { prepared: null, previewUrl: "", busy: false, server: 1 };
 
   function setStatus(text, kind) {
     STATUS.textContent = text;
-    STATUS.className = "cd-status" + (kind ? " " + kind : "");
+    STATUS.className = "status" + (kind ? " " + kind : "");
   }
 
   function formatBytes(bytes) {
     if (!bytes) return "0 KB";
     if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
     return (bytes / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+  }
+
+  function detectType(file) {
+    var type = String(file.type || "").toLowerCase();
+    if (type === "image/jpg" || type === "image/pjpeg") type = "image/jpeg";
+    if (ALLOWED.indexOf(type) >= 0) return type;
+
+    var name = String(file.name || "").toLowerCase();
+    if (/\.jpe?g$/.test(name)) return "image/jpeg";
+    if (/\.png$/.test(name)) return "image/png";
+    if (/\.webp$/.test(name)) return "image/webp";
+    if (/\.gif$/.test(name)) return "image/gif";
+    if (/\.bmp$/.test(name)) return "image/bmp";
+    return "";
+  }
+
+  function extOf(type) {
+    if (type === "image/jpeg") return "jpg";
+    return type.split("/")[1];
   }
 
   function loadImage(file) {
@@ -79,31 +97,17 @@
     });
   }
 
-  function detectType(file) {
-    if (file.type && ALLOWED.indexOf(file.type) >= 0) return file.type;
-    var name = String(file.name || "").toLowerCase();
-    if (/\.jpe?g$/.test(name)) return "image/jpeg";
-    if (/\.png$/.test(name)) return "image/png";
-    if (/\.webp$/.test(name)) return "image/webp";
-    if (/\.gif$/.test(name)) return "image/gif";
-    return file.type || "";
-  }
-
   async function prepare(file) {
     var type = detectType(file);
-    if (!type || ALLOWED.indexOf(type) < 0) {
-      throw new Error("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.");
-    }
-    if (file.size > MAX_RAW) {
-      throw new Error("File terlalu besar. Maksimal 25 MB sebelum dikompres.");
-    }
+    if (!type) throw new Error("Format tidak didukung. Gunakan JPG, PNG, GIF, WEBP, atau BMP.");
+    if (file.size > MAX_RAW) throw new Error("File terlalu besar. Maksimal 15 MB.");
 
     if (type === "image/gif" && file.size > MAX_STORED) {
       throw new Error("GIF maksimal 2,8 MB. Kompres dulu GIF-nya.");
     }
 
-    if (file.size <= MAX_STORED) {
-      return { blob: file, ext: type === "image/jpeg" ? "jpg" : type.split("/")[1] };
+    if (type !== "image/bmp" && file.size <= MAX_STORED) {
+      return { blob: new Blob([file], { type: type }), ext: extOf(type) };
     }
 
     var img = await loadImage(file);
@@ -113,13 +117,7 @@
     for (var i = 0; i < dims.length; i += 1) {
       var dim = dims[i];
 
-      if (type === "image/png") {
-        var png = await toBlob(renderCanvas(img, dim, false), "image/png");
-        if (png && png.size <= MAX_STORED) return { blob: png, ext: "png" };
-        last = png || last;
-      }
-
-      if (type === "image/webp" || type === "image/png") {
+      if (type !== "image/bmp" && (type === "image/webp" || type === "image/png")) {
         var webp = await toBlob(renderCanvas(img, dim, false), "image/webp", 0.92);
         if (webp && webp.size <= MAX_STORED) return { blob: webp, ext: "webp" };
         last = webp || last;
@@ -132,30 +130,34 @@
     }
 
     if (last && last.size <= MAX_STORED) {
-      return { blob: last, ext: last.type === "image/png" ? "png" : last.type === "image/webp" ? "webp" : "jpg" };
+      return { blob: last, ext: last.type === "image/webp" ? "webp" : "jpg" };
     }
     throw new Error("Gambar masih terlalu besar setelah dikompres. Coba gambar yang lebih kecil.");
   }
 
   function resetResult() {
-    RESULT.hidden = true;
-    RESULT_IMG.removeAttribute("src");
+    RESULT.classList.remove("show");
+    PREVIEW_IMG.removeAttribute("src");
     RESULT_LINK.value = "";
     OPEN.href = "#";
+    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+    state.previewUrl = "";
   }
 
   function clearSelection() {
-    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
-    state.previewUrl = "";
+    resetResult();
     state.prepared = null;
-    PREVIEW.hidden = true;
+    DROP.classList.remove("has-preview");
     PREVIEW_IMG.removeAttribute("src");
-    FILE_NAME.textContent = "-";
-    FILE_META.textContent = "-";
+    DROP_TITLE.textContent = DROP_TITLE_DEFAULT;
+    DROP_SUB.textContent = DROP_SUB_DEFAULT;
+    DROP_META.textContent = "";
+    NAME_FIELD.classList.remove("show");
     NAME_INPUT.value = "";
     EXT_LABEL.textContent = ".jpg";
+    UPLOAD.classList.remove("show");
     UPLOAD.disabled = true;
-    resetResult();
+    FILE_INPUT.value = "";
   }
 
   async function handleFile(file) {
@@ -171,15 +173,24 @@
       state.prepared = prepared;
 
       PREVIEW_IMG.src = state.previewUrl;
-      PREVIEW.hidden = false;
-      FILE_NAME.textContent = file.name || "gambar";
-      FILE_META.textContent = prepared.blob.size < file.size
-        ? formatBytes(file.size) + " → " + formatBytes(prepared.blob.size)
-        : formatBytes(prepared.blob.size);
+      DROP.classList.add("has-preview");
+      DROP_TITLE.textContent = file.name || "Gambar siap";
+      DROP_SUB.textContent = "Klik untuk ganti gambar.";
+      DROP_META.textContent = prepared.blob.size < file.size
+        ? formatBytes(file.size) + " → " + formatBytes(prepared.blob.size) + " · " + prepared.ext.toUpperCase()
+        : formatBytes(prepared.blob.size) + " · " + prepared.ext.toUpperCase();
 
       EXT_LABEL.textContent = "." + prepared.ext;
+      NAME_FIELD.classList.toggle("show", state.server === 1);
+      UPLOAD.classList.add("show");
       UPLOAD.disabled = false;
-      setStatus("Siap diupload. Tambahkan nama file kalau mau, lalu tekan tombol.", "ok");
+
+      setStatus(
+        state.server === 1
+          ? "Siap diupload. Tambahkan nama file kalau mau, lalu tekan tombol."
+          : "Siap diupload. Server 2 akan membuat URL pendek otomatis.",
+        "ok"
+      );
     } catch (error) {
       clearSelection();
       setStatus(error.message || "Gagal membaca gambar.", "err");
@@ -195,6 +206,16 @@
     });
   }
 
+  function shortSlug(len) {
+    var alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+    var out = "";
+    var bytes = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (var k = 0; k < len; k += 1) bytes[k] = Math.floor(Math.random() * 256);
+    for (var i = 0; i < len; i += 1) out += alphabet[bytes[i] % alphabet.length];
+    return out;
+  }
+
   async function upload() {
     if (state.busy || !state.prepared) return;
     state.busy = true;
@@ -205,13 +226,12 @@
 
     try {
       var dataUrl = await fileToDataUrl(state.prepared.blob);
+      var name = state.server === 2 ? shortSlug(5) : NAME_INPUT.value.trim();
+
       var response = await fetch("/api/image-upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          imageBase64: dataUrl,
-          name: NAME_INPUT.value.trim(),
-        }),
+        body: JSON.stringify({ imageBase64: dataUrl, name: name }),
       });
 
       var data = await response.json().catch(function () { return null; });
@@ -219,13 +239,11 @@
         throw new Error((data && data.message) || "Upload gagal. Coba lagi.");
       }
 
-      RESULT.hidden = false;
-      RESULT_IMG.src = data.url;
+      RESULT.classList.add("show");
       RESULT_LINK.value = data.url;
       OPEN.href = data.url;
       setStatus("Link berhasil dibuat. Salin dan pakai di mana saja.", "ok");
 
-      saveHistory(data.url);
       if (window.innerWidth < 900) {
         RESULT.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -249,77 +267,36 @@
         RESULT_LINK.setAttribute("readonly", "readonly");
       } catch (_) {}
     }
+    function flash() {
+      if (!button) return;
+      var old = button.textContent;
+      button.textContent = "Tersalin";
+      setTimeout(function () { button.textContent = old; }, 1400);
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { flashCopied(button); }, fallback);
+      navigator.clipboard.writeText(text).then(flash, function () { fallback(); flash(); });
     } else {
       fallback();
-      flashCopied(button);
+      flash();
     }
   }
 
-  function flashCopied(button) {
-    if (!button) return;
-    var old = button.textContent;
-    button.textContent = "Tersalin";
-    setTimeout(function () { button.textContent = old; }, 1400);
-  }
-
-  function readHistory() {
-    try {
-      var list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      return Array.isArray(list) ? list : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveHistory(url) {
-    var list = readHistory().filter(function (item) { return item && item.url !== url; });
-    list.unshift({ url: url, at: Date.now() });
-    list = list.slice(0, 8);
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
-    renderHistory();
-  }
-
-  function renderHistory() {
-    var list = readHistory();
-    HISTORY.hidden = !list.length;
-    HISTORY_LIST.innerHTML = "";
-
-    list.forEach(function (item) {
-      if (!item || !item.url) return;
-      var row = document.createElement("div");
-      row.className = "cd-history-item";
-
-      var img = document.createElement("img");
-      img.src = item.url;
-      img.alt = "";
-      img.loading = "lazy";
-
-      var info = document.createElement("div");
-      var name = document.createElement("b");
-      name.textContent = item.url.replace(/^https?:\/\/[^/]+\//, "");
-      var date = document.createElement("span");
-      try {
-        date.textContent = new Date(item.at || Date.now()).toLocaleString("id-ID", {
-          day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
-        });
-      } catch (_) {
-        date.textContent = "";
-      }
-      info.appendChild(name);
-      info.appendChild(date);
-
-      var button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Salin";
-      button.addEventListener("click", function () { copyText(item.url, button); });
-
-      row.appendChild(img);
-      row.appendChild(info);
-      row.appendChild(button);
-      HISTORY_LIST.appendChild(row);
+  function selectServer(id) {
+    state.server = id;
+    SERVERS.forEach(function (btn) {
+      var on = Number(btn.dataset.server) === id;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
+    NAME_FIELD.classList.toggle("show", id === 1 && Boolean(state.prepared));
+    if (state.prepared) {
+      setStatus(
+        id === 1
+          ? "Server 1: nama file bisa diatur sendiri."
+          : "Server 2: URL pendek otomatis, tanpa nama file.",
+        "ok"
+      );
+    }
   }
 
   /* events */
@@ -335,11 +312,6 @@
     var file = FILE_INPUT.files && FILE_INPUT.files[0];
     if (file) handleFile(file);
     FILE_INPUT.value = "";
-  });
-
-  CHANGE.addEventListener("click", function (event) {
-    event.stopPropagation();
-    FILE_INPUT.click();
   });
 
   ["dragenter", "dragover"].forEach(function (name) {
@@ -374,6 +346,10 @@
     }
   });
 
+  SERVERS.forEach(function (btn) {
+    btn.addEventListener("click", function () { selectServer(Number(btn.dataset.server)); });
+  });
+
   UPLOAD.addEventListener("click", upload);
 
   COPY.addEventListener("click", function () {
@@ -390,5 +366,6 @@
     NAME_INPUT.value = NAME_INPUT.value.replace(/[^a-zA-Z0-9-_ ]+/g, "").slice(0, 40);
   });
 
-  renderHistory();
+  selectServer(1);
+  setStatus("Pilih gambar dulu untuk mulai.", "");
 })();
