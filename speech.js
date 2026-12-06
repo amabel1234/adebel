@@ -47,20 +47,28 @@
     }
   }
 
-  function styleToRate(style) {
+  function styleConfig(style) {
     switch (style) {
-      case "slow": return 0.85;
-      case "fast": return 1.2;
-      case "deep": return 0.9;
-      case "kid": return 1.15;
-      case "robot": return 1.05;
-      default: return 1;
+      case "male": return { rate: 0.92, pitch: 0.82, label: "Laki-laki (berat)" };
+      case "soft": return { rate: 0.95, pitch: 1.08, label: "Perempuan lembut" };
+      case "cheerful": return { rate: 1.12, pitch: 1.12, label: "Ceria / energik" };
+      case "narrator": return { rate: 0.88, pitch: 0.78, label: "Narator / dalam" };
+      case "kid": return { rate: 1.18, pitch: 1.28, label: "Anak-anak / imut" };
+      case "robot": return { rate: 1.0, pitch: 0.65, label: "Robot" };
+      case "slow": return { rate: 0.8, pitch: 0.95, label: "Lambat / tenang" };
+      case "fast": return { rate: 1.25, pitch: 1.05, label: "Cepat" };
+      default: return { rate: 1.0, pitch: 1.0, label: "Perempuan (natural)" };
     }
   }
 
-  function styleLabel(style) {
-    const map = { normal:"Normal", slow:"Lambat/Berat", fast:"Cepat/Ceria", deep:"Dalam/Narator", kid:"Anak-anak/Imut", robot:"Robot" };
-    return map[style] || "Normal";
+  function applyStyle() {
+    const cfg = styleConfig(ttsStyle.value);
+    ttsAudio.playbackRate = cfg.rate;
+    // preservesPitch=false makes rate affect pitch/character feel
+    try { ttsAudio.preservesPitch = false; } catch {}
+    try { ttsAudio.mozPreservesPitch = false; } catch {}
+    try { ttsAudio.webkitPreservesPitch = false; } catch {}
+    return cfg;
   }
 
   function updateCount() {
@@ -102,8 +110,8 @@
 
       currentAudioUrl = URL.createObjectURL(blob);
       ttsAudio.src = currentAudioUrl;
-      ttsAudio.playbackRate = styleToRate(style);
       ttsAudio.load();
+      const cfg = applyStyle();
 
       ttsDownload.href = currentAudioUrl;
       ttsDownload.download = "nixx-speech-" + lang + "-" + Date.now() + ".mp3";
@@ -111,8 +119,8 @@
       ttsDownload.textContent = "Download MP3";
 
       const kb = Math.max(1, Math.round(blob.size / 1024));
-      ttsMeta.textContent = kb + " KB • " + lang + " • " + styleLabel(style);
-      setStatus("Selesai. Audio siap diputar / diunduh.", "ok");
+      ttsMeta.textContent = kb + " KB • " + lang + " • " + cfg.label;
+      setStatus("Selesai. Audio siap diputar (gaya " + cfg.label + ") / diunduh.", "ok");
 
       try { await ttsAudio.play(); } catch {
         setStatus("Audio siap. Klik play untuk dengar, atau Download MP3.", "ok");
@@ -135,7 +143,8 @@
   });
   ttsInput.addEventListener("input", updateCount);
   ttsStyle.addEventListener("change", function () {
-    ttsAudio.playbackRate = styleToRate(ttsStyle.value);
+    applyStyle();
+    if (currentAudioUrl) setStatus("Gaya diubah ke " + styleConfig(ttsStyle.value).label + ". Klik play untuk dengar.", "ok");
   });
   updateCount();
 

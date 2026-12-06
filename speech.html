@@ -186,12 +186,15 @@
               <label for="tts-style">Gaya suara / karakter</label>
               <div class="select-wrap">
                 <select id="tts-style">
-                  <option value="normal" selected>Normal</option>
-                  <option value="slow">Lambat / Berat</option>
-                  <option value="fast">Cepat / Ceria</option>
-                  <option value="deep">Dalam / Narator</option>
-                  <option value="kid">Anak-anak / Imut</option>
+                  <option value="female" selected>Perempuan (natural)</option>
+                  <option value="male">Laki-laki (berat)</option>
+                  <option value="soft">Perempuan lembut</option>
+                  <option value="cheerful">Ceria / energik</option>
+                  <option value="narrator">Narator / dalam</option>
+                  <option value="kid">Anak-anak / imut</option>
                   <option value="robot">Robot</option>
+                  <option value="slow">Lambat / tenang</option>
+                  <option value="fast">Cepat</option>
                 </select>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </div>
@@ -232,7 +235,7 @@
             </div>
           </div>
 
-          <p class="hint"><b>Catatan:</b> Suara TTS dibuat jadi file MP3 asli (bisa diputar dan diunduh). Gaya "karakter" dibuat dari pengaturan kecepatan/pitch playback. Untuk STT (suara ke teks), browser butuh izin mikrofon.</p>
+          <p class="hint"><b>Catatan:</b> Suara TTS dibuat jadi file MP3 asli (bisa diputar dan diunduh). Gaya karakter (perempuan/laki-laki/anak/robot/dll) <b>terdengar saat diputar</b> di web. File MP3 download adalah versi audio asli bahasanya; untuk hasil gaya karakter, putar langsung di web. STT butuh izin mikrofon.</p>
         </div>
       </section>
 
@@ -292,6 +295,6 @@
     </main>
 
     <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai tool ini.</p></noscript>
-    <script defer src="/speech.js?v=20261206e"></script>
+    <script defer src="/speech.js?v=20261206f"></script>
   </body>
 </html>
