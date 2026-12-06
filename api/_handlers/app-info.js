@@ -23,11 +23,9 @@ export const DEFAULT_APP_INFO = {
     "Teks pencarian kini bertuliskan Nixx Music.",
     "Kartu Akun: masuk dengan Gmail, YouTube Music, atau mode tamu.",
     "Edit Profil ala Spotify: foto, nama tampilan, username, dan bio.",
-    "Notifikasi Telegram premium di Panel Owner: test koneksi, toggle event, dan log.",
     "Build slim: APK jauh lebih kecil dan lebih cepat dibuka.",
     "Identitas baru Nixx Music di seluruh tampilan.",
     "Masuk dengan Gmail atau mode tamu.",
-    "Panel owner: pengumuman, statistik, notifikasi Telegram.",
     "Perbaikan lirik sinkron dan tampilan baris aktif.",
   ],
   screenshots: [
@@ -115,7 +113,7 @@ function publicInfo(stored) {
   /* ukuran lama (29,9 / 59,8 / 63 MB) ikut diperbarui ke ukuran APK sekarang */
   if ([29.9, 59.8, 63, 36.2, 36.3].includes(Number(merged.sizeMb))) merged.sizeMb = DEFAULT_APP_INFO.sizeMb;
   /* versi lama tetap tampil kalau data CMS belum diperbarui */
-  if (["5.3.0", "5.3.1", "5.3.2"].includes(String(merged.version))) {
+  if (["5.3.0", "5.3.1", "5.3.2", "5.3.3"].includes(String(merged.version))) {
     merged.version = DEFAULT_APP_INFO.version;
     merged.changelog = DEFAULT_APP_INFO.changelog;
   }
