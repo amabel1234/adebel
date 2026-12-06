@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
     <title>Nixx CDN — Upload gambar, dapat link</title>
     <meta name="description" content="Upload gambar ke Nixx CDN dan dapatkan link pendek permanen seperti nixx.lol/namafile.jpg. Cocok untuk screenshot, foto produk, dan meme." />
-    <meta name="theme-color" content="#f7f3e8" />
+    <meta name="theme-color" content="#ffe9f3" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.nixx.lol/cdn" />
     <meta property="og:site_name" content="Nixx Store" />
@@ -24,15 +24,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
       :root{
-        --bg:#f7f3e8;
-        --ink:#121212;
-        --muted:#75726a;
-        --soft:#3d3c37;
-        --panel:#fffdf7;
-        --panel-head:#ebe7d9;
-        --accent:#f2b230;
-        --accent-deep:#0d6b4f;
-        --danger:#a12b1f;
+        --bg:#ffe9f3;
+        --ink:#170d13;
+        --muted:#8a6379;
+        --soft:#4a2f3f;
+        --panel:#fff8fc;
+        --panel-head:#ffd3e7;
+        --accent:#ff6fb5;
+        --accent-deep:#b0115e;
+        --danger:#c2185b;
         --line:2px solid var(--ink);
         --font-sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         --font-display:"Bricolage Grotesque", "Instrument Sans", sans-serif;
@@ -117,7 +117,7 @@
       .srv span{font:600 11.5px/1.3 var(--font-mono);color:var(--muted)}
       .srv:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
       .srv.on{background:var(--ink);color:var(--bg);box-shadow:1px 1px 0 var(--ink)}
-      .srv.on span{color:rgba(247,243,232,.72)}
+      .srv.on span{color:rgba(255,248,252,.72)}
       .srv:focus-visible,.drop:focus-visible,.upload:focus-visible,.copy:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
 
       .fld{display:grid;gap:7px}
@@ -143,8 +143,8 @@
         cursor:pointer;
         transition:background .16s ease,border-color .16s ease;
       }
-      .drop:hover,.drop:focus-visible{background:#f1ecdd}
-      .drop.dragging{background:#ece5d0;border-style:solid}
+      .drop:hover,.drop:focus-visible{background:#ffe0ee}
+      .drop.dragging{background:#ffd2e6;border-style:solid}
       .drop-icon{
         width:62px;height:62px;
         display:grid;place-items:center;
@@ -176,7 +176,7 @@
         flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);
         padding:12px 2px;font:700 13px/1.2 var(--font-mono);
       }
-      .name-input input::placeholder{color:#a5a197;font-weight:400}
+      .name-input input::placeholder{color:#c79ab3;font-weight:400}
 
       .upload{
         display:none;
