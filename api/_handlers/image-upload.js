@@ -89,7 +89,7 @@ function clientIp(req) {
   return first || String(req.headers["x-real-ip"] || "unknown");
 }
 
-async function verifyTurnstile(token, ip) {
+async function verifyTurnstile(token, ip, expectedAction) {
   if (!TURNSTILE_SECRET) return { ok: true, skipped: true };
   if (!token) return { ok: false, message: "Verifikasi keamanan wajib diselesaikan." };
   try {
@@ -109,6 +109,9 @@ async function verifyTurnstile(token, ip) {
     const host = String(data.hostname || "").toLowerCase();
     if (host && !/(^|\.)nixx\.lol$/.test(host) && host !== "localhost") {
       return { ok: false, message: "Verifikasi keamanan tidak valid untuk domain ini." };
+    }
+    if (expectedAction && data.action && String(data.action) !== expectedAction) {
+      return { ok: false, message: "Verifikasi keamanan tidak valid (action)." };
     }
     return { ok: true };
   } catch (e) {
@@ -146,7 +149,8 @@ export default async function handler(req, res) {
     return json(res, 400, { ok: false, message: "Data upload tidak valid." });
   }
 
-  const turnstile = await verifyTurnstile(String(payload?.turnstileToken || ""), clientIp(req));
+  const token = String(payload?.turnstileToken || req.headers["cf-turnstile-response"] || "");
+  const turnstile = await verifyTurnstile(token, clientIp(req), "upload");
   if (!turnstile.ok) {
     return json(res, 403, { ok: false, message: turnstile.message || "Verifikasi keamanan gagal." });
   }

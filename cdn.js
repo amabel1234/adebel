@@ -268,7 +268,7 @@
 
       var response = await fetch("/api/image-upload", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "cf-turnstile-response": state.turnstileToken || "" },
         body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days, turnstileToken: state.turnstileToken }),
       });
 
@@ -302,8 +302,10 @@
       }
       RESULT_LINK.focus();
       RESULT_LINK.select();
+      resetTurnstile();
     } catch (error) {
       setStatus(error.message || "Upload gagal. Coba lagi.", "err");
+      resetTurnstile();
     } finally {
       state.busy = false;
       UPLOAD.disabled = !state.prepared;
