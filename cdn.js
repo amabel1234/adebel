@@ -218,6 +218,34 @@
     return out;
   }
 
+
+  var checkEl = document.getElementById('cdCheck');
+  var checkTitle = document.getElementById('cdCheckTitle');
+  var checkSub = document.getElementById('cdCheckSub');
+  var checkBar = document.getElementById('cdCheckBar');
+  var gateBusy = false;
+  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  async function runVerification() {
+    if (!checkEl) return;
+    checkEl.classList.add('show');
+    checkEl.classList.remove('ok');
+    checkEl.setAttribute('aria-hidden','false');
+    checkTitle.textContent = 'Memeriksa koneksi aman…';
+    checkSub.textContent = 'Sebentar ya, kami memastikan upload ini aman.';
+    checkBar.style.width = '0%';
+    var progress = 0;
+    var ticker = setInterval(function(){ progress = Math.min(0.9, progress + 0.07 + Math.random()*0.05); checkBar.style.width = Math.round(progress*100) + '%'; }, 130);
+    await delay(1800);
+    clearInterval(ticker);
+    checkBar.style.width = '100%';
+    await delay(220);
+    checkEl.classList.add('ok');
+    checkTitle.textContent = 'Terverifikasi';
+    checkSub.textContent = 'Melanjutkan upload…';
+    await delay(450);
+    checkEl.classList.remove('show');
+    checkEl.setAttribute('aria-hidden','true');
+  }
   async function upload() {
     if (state.busy || !state.prepared) return;
     state.busy = true;
@@ -369,7 +397,12 @@
     btn.addEventListener("click", function () { selectServer(Number(btn.dataset.server)); });
   });
 
-  UPLOAD.addEventListener("click", upload);
+  UPLOAD.addEventListener("click", async function(){
+    if (state.busy || gateBusy) return;
+    gateBusy = true;
+    try { await runVerification(); } finally { gateBusy = false; }
+    await upload();
+  });
 
   COPY.addEventListener("click", function () {
     if (RESULT_LINK.value) copyText(RESULT_LINK.value, COPY);

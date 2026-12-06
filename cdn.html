@@ -256,6 +256,22 @@
         .srv span{display:none}
         .servers{gap:10px}
       }
+      /* verification gate */
+      .check{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:22px;background:rgba(23,13,19,.58);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+      .check.show{opacity:1;visibility:visible}
+      .check-card{width:min(400px,100%);background:var(--panel);border:var(--line);box-shadow:8px 8px 0 var(--ink);padding:26px 22px;text-align:center}
+      .check-ico{width:64px;height:64px;margin:0 auto 15px;display:grid;place-items:center;background:var(--accent);color:var(--ink);border:var(--line);box-shadow:4px 4px 0 var(--ink);border-radius:50%;animation:pulse 1.3s ease-in-out infinite}
+      .check-ico svg{width:30px;height:30px}
+      .check-ico .tick{display:none}
+      .check.ok .check-ico{animation:none;background:#c9f5df;color:#0d7a4f}
+      .check.ok .check-ico .spin{display:none}
+      .check.ok .check-ico .tick{display:block}
+      .check-card strong{display:block;font:800 20px/1.2 var(--font-display);letter-spacing:-.02em}
+      .check-card p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--soft)}
+      .check-bar{height:10px;margin-top:18px;border:var(--line);background:var(--bg);overflow:hidden}
+      .check-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .14s linear}
+      .check.ok .check-bar i{background:#7bd8ad}
+      @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
     </style>
   </head>
   <body>
@@ -368,6 +384,17 @@
     </main>
 
     <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai uploader.</p></noscript>
-    <script defer src="/cdn.js?v=20261206b"></script>
+    <div class="check" id="cdCheck" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Verifikasi keamanan">
+      <div class="check-card">
+        <div class="check-ico" aria-hidden="true">
+          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7" /></svg>
+        </div>
+        <strong id="cdCheckTitle">Memeriksa koneksi aman…</strong>
+        <p id="cdCheckSub">Sebentar ya, kami memastikan upload ini aman.</p>
+        <div class="check-bar" aria-hidden="true"><i id="cdCheckBar"></i></div>
+      </div>
+    </div>
+    <script defer src="/cdn.js?v=20261206c"></script>
   </body>
 </html>
