@@ -4,18 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
     <title>Speech Tool — Nixx Tool</title>
-    <meta name="description" content="Ubah teks jadi suara (TTS) atau suara jadi teks (STT) langsung di browser. Semua diproses di HP kamu, nggak ada upload ke server." />
+    <meta name="description" content="Ubah teks jadi suara (TTS) atau suara jadi teks (STT) langsung di browser. Pilih bahasa/negara, gaya suara, lalu unduh MP3." />
     <meta name="theme-color" content="#ffe9f3" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.nixx.lol/speech" />
     <meta property="og:site_name" content="Nixx Store" />
-    <meta property="og:locale" content="id_ID" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Speech Tool — TTS & STT" />
-    <meta property="og:description" content="Buat suara dari teks atau tukarkan suaranya jadi tulisan, semua diproses di HP kamu." />
+    <meta property="og:description" content="Text-to-speech & speech-to-text. Pilih bahasa, gaya suara, putar, dan unduh MP3." />
     <meta property="og:url" content="https://www.nixx.lol/speech" />
     <meta property="og:image" content="https://www.nixx.lol/assets/app/icon.png" />
-    <meta name="twitter:card" content="summary" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/assets/ncl-favicon.png?v=3" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -24,37 +22,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
       :root{
-        --bg:#ffe9f3;
-        --ink:#170d13;
-        --muted:#8a6379;
-        --soft:#4a2f3f;
-        --panel:#fff8fc;
-        --panel-head:#ffd3e7;
-        --accent:#ff6fb5;
-        --accent-deep:#b0115e;
-        --danger:#c2185b;
-        --ok:#0d7a4f;
-        --line:2px solid var(--ink);
-        --font-sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-display:"Bricolage Grotesque", "Instrument Sans", sans-serif;
-        --font-mono:"JetBrains Mono", ui-monospace, "DM Mono", monospace;
+        --bg:#ffe9f3; --ink:#170d13; --muted:#8a6379; --soft:#4a2f3f;
+        --panel:#fff8fc; --panel-head:#ffd3e7; --accent:#ff6fb5; --accent-deep:#b0115e;
+        --danger:#c2185b; --ok:#0d7a4f; --line:2px solid var(--ink);
+        --font-sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+        --font-display:"Bricolage Grotesque","Instrument Sans",sans-serif;
+        --font-mono:"JetBrains Mono",ui-monospace,monospace;
       }
-      *{box-sizing:border-box}
-      html,body{margin:0}
-      body{
-        min-height:100vh;
-        background:var(--bg);
-        color:var(--ink);
-        font:400 16px/1.6 var(--font-sans);
-        -webkit-font-smoothing:antialiased;
-        text-rendering:optimizeLegibility;
-      }
-      a{color:inherit}
-      button{font-family:inherit}
+      *{box-sizing:border-box} html,body{margin:0}
+      body{min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font-sans);-webkit-font-smoothing:antialiased}
+      a{color:inherit} button{font-family:inherit}
       ::selection{background:var(--accent);color:var(--ink)}
-
       .wrap{width:100%;max-width:760px;margin:0 auto;padding:0 22px}
-
       .top{background:var(--bg);border-bottom:var(--line)}
       .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0}
       .logo{display:inline-flex;align-items:center;gap:8px;font:800 21px/1 var(--font-display);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
@@ -63,86 +42,83 @@
       .lock{display:inline-flex;align-items:center;gap:8px;border:var(--line);background:var(--panel);padding:9px 13px;font:600 13.5px/1 var(--font-sans);white-space:nowrap}
       .lock svg{width:16px;height:16px}
 
-      .tabs{display:flex;gap:2px;margin-bottom:12px}
-      .tab{
-        flex:1;padding:12px 16px;
+      .hero{padding:34px 0 18px}
+      .hero h1{margin:0;font:800 clamp(34px,6vw,52px)/1 var(--font-display);letter-spacing:-.04em}
+      .hero h1 mark{background:var(--accent);color:var(--ink);padding:0 .1em}
+      .hero p{margin:12px 0 0;max-width:560px;color:var(--soft);font-size:15px;line-height:1.7}
+
+      .tabs{display:flex;gap:8px;margin:8px 0 16px;flex-wrap:wrap}
+      .tab{padding:10px 16px;border:var(--line);background:var(--panel);color:var(--ink);font:800 13px/1 var(--font-sans);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+      .tab.active{background:var(--accent)}
+      .tab:hover{transform:translate(-1px,-1px)}
+
+      .panel{border:var(--line);background:var(--panel);box-shadow:8px 8px 0 var(--ink);margin-bottom:18px}
+      .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--panel-head);border-bottom:1.5px solid var(--ink)}
+      .panel-head strong{font:800 15px/1.2 var(--font-display)}
+      .badge{font:700 10.5px/1 var(--font-mono);padding:5px 8px;border:1.5px solid var(--ink);background:var(--accent)}
+      .panel-body{display:grid;gap:14px;padding:18px}
+
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .field{display:grid;gap:7px}
+      .field label{font:700 13px/1.4 var(--font-sans)}
+      .select-wrap{position:relative}
+      select{
+        width:100%;appearance:none;-webkit-appearance:none;
         border:var(--line);background:var(--panel);color:var(--ink);
-        font:700 13px/1.2 var(--font-sans);cursor:pointer;transition:background .12s ease;
+        padding:11px 38px 11px 12px;min-height:44px;
+        font:600 14px/1.2 var(--font-sans);border-radius:0;cursor:pointer;
       }
-      .tab:hover{background:#ffe0ee}
-      .tab.active{background:var(--accent);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
-      .tab:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
+      select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
+      .select-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;pointer-events:none}
 
-      .section{margin-bottom:24px}
-      .section h2{margin:0 0 12px;font:800 18px/1 var(--font-display);letter-spacing:-.02em}
+      textarea{width:100%;min-height:150px;padding:14px;border:var(--line);background:var(--bg);color:var(--ink);font:500 15px/1.7 var(--font-sans);resize:vertical;outline:none}
+      textarea::placeholder{color:#c79ab3}
+      .meta-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 12px/1.4 var(--font-mono);color:var(--muted)}
 
-      /* TTS Section */
-      .tts-section .voice-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-      .voice-opt{border:var(--line);background:var(--panel);padding:10px 12px;font:700 13px/1.2 var(--font-sans);cursor:pointer;transition:background .12s}
-      .voice-opt.active{background:var(--accent);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
-      .voice-opt:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
-      .tts-rate{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-      .tts-rate label{font:700 13px/1.2 var(--font-sans)}
-      .tts-rate select{width:100%;appearance:none;padding:10px 12px;border:var(--line);background:var(--panel);color:var(--ink);font:600 13px/1.2 var(--font-sans);border-radius:0;cursor:pointer}
-      .tts-rate select:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
-      .tts-rate svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:12px;height:12px}
-      .tts-input{width:100%;min-height:120px;padding:12px;border:var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.4 var(--font-mono);resize:vertical;outline:none}
-      .tts-input::placeholder{color:#c79ab3}
-      .btn-tts{width:100%;padding:12px;border:var(--line);background:var(--accent);color:var(--ink);font:800 14px/1.2 var(--font-sans);cursor:pointer;transition:transform .12s,box-shadow .12s}
-      .btn-tts:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-      .btn-tts:disabled{opacity:.55;cursor:not-allowed;box-shadow:3px 3px 0 rgba(18,18,18,.35)}
-      .tts-status{min-height:24px;margin:8px 0;font-size:12px;line-height:1.4;color:var(--muted)}
-      .tts-status.ok{color:var(--ok)}
-      .tts-status.err{color:var(--danger)}
-      .tts-result{margin-top:24px;border:var(--line);background:var(--panel);box-shadow:8px 8px 0 var(--ink);display:none}
-      .tts-result.show{display:block}
-      .tts-result-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel-head);border-bottom:1.5px solid var(--ink)}
-      .tts-result-head strong{font:800 14px/1.2 var(--font-display);letter-spacing:-.01em}
-      .tts-result-badge{font:700 10px/1 var(--font-mono);padding:4px 8px;border:1.5px solid var(--ink);background:var(--accent)}
-      .tts-result-body{padding:16px;}
-      .tts-audio{width:100%;margin-top:12px}
-      .tts-download{display:inline-block;padding:10px 14px;border:var(--line);background:var(--accent);color:var(--ink);font:800 13px/1 var(--font-sans);text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink);margin-top:8px;transition:transform .12s,box-shadow .12s}
-      .tts-download:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-      .tts-download svg{width:14px;height:14px}
-
-      /* STT Section */
-      .stt-section .stt-status{min-height:24px;margin:8px 0;font-size:12px;line-height:1.4;color:var(--muted)}
-      .stt-status.listening{color:var(--accent)}
-      .stt-status.ready{color:var(--ok)}
-      .stt-status.err{color:var(--danger)}
-      .stt-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-      .stt-btn{flex:1;padding:12px;border:var(--line);background:var(--panel);color:var(--ink);font:700 13px/1.2 var(--font-sans);cursor:pointer;transition:background .12s}
-      .stt-btn:hover{background:#ffe0ee}
-      .stt-btn:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
-      .stt-transcript{width:100%;min-height:120px;padding:12px;border:var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.4 var(--font-mono);resize:vertical;outline:none}
-      .stt-transcript::placeholder{color:#c79ab3}
-      .stt-actions{display:flex;gap:8px;margin-top:8px}
-      .stt-copy,.stt-save{flex:1;padding:10px 12px;border:var(--line);background:var(--panel);color:var(--ink);font:700 12px/1 var(--font-sans);cursor:pointer;transition:background .12s}
-      .stt-copy:hover,.stt-save:hover{background:#ffe0ee}
-      .stt-copy:focus-visible,.stt-save:focus-visible{outline:3px solid var(--accent-deep);outline-offset:2px}
-      .stt-result{margin-top:24px;padding:12px;border:var(--line);background:var(--panel);font-size:13px;line-height:1.4;color:var(--ink)}
-      .stt-result.show{display:block}
-      .stt-result p{margin:0 0 8px}
-      .stt-copy-btn,.stt-save-btn{margin-top:8px;padding:8px 12px;border:var(--line);background:var(--accent);color:var(--ink);font:700 12px/1 var(--font-sans);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
-      .stt-copy-btn:hover,.stt-save-btn:hover{background:#ffd2e6}
-
-      .foot{
-        display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;
-        margin-top:24px;padding:16px 0 28px;border-top:var(--line);
-        color:var(--muted);font-size:13px
+      .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .btn-primary{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        padding:13px 18px;border:var(--line);background:var(--accent);color:var(--ink);
+        font:800 14px/1 var(--font-sans);cursor:pointer;box-shadow:4px 4px 0 var(--ink);
+        text-decoration:none;min-width:170px;
       }
+      .btn-primary:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+      .btn-primary:disabled{opacity:.55;cursor:not-allowed}
+      .btn-ghost{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        padding:11px 14px;border:var(--line);background:var(--panel);color:var(--ink);
+        font:700 13px/1 var(--font-sans);cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-decoration:none;
+      }
+      .btn-ghost:hover{transform:translate(-1px,-1px)}
+
+      .status{min-height:22px;margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+      .status.ok{color:var(--ok);font-weight:600}
+      .status.err{color:var(--danger);font-weight:600}
+
+      .player{display:grid;gap:10px;padding:14px;border:1.5px dashed var(--ink);background:var(--bg)}
+      .player-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .player-top strong{font:800 14px/1.2 var(--font-display)}
+      .player audio{width:100%;height:44px}
+      .download-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      #tts-download{display:none}
+
+      .hint{margin:0;padding:12px 14px;border:1.5px dashed var(--ink);background:var(--panel);font-size:12.5px;line-height:1.7;color:var(--soft)}
+      .hidden{display:none !important}
+
+      .stt-box{min-height:140px;padding:14px;border:var(--line);background:var(--bg);font:500 15px/1.7 var(--font-sans);white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+      .stt-box:empty::before{content:"Transkrip akan muncul di sini...";color:#c79ab3}
+      .mic-dot{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block}
+      .mic-dot.on{background:#ff3b7a;box-shadow:0 0 0 6px rgba(255,59,122,.12)}
+
+      .foot{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:20px;padding:18px 0 32px;border-top:var(--line);color:var(--muted);font-size:13px}
       .foot a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
-      @media (max-width:620px){
+      @media (max-width:640px){
         .wrap{padding:0 16px}
-        .tabs{justify-content:center}
-        .tab{padding:10px 8px;font-size:12px}
-        .tab.active{box-shadow:3px 3px 0 var(--ink)}
-        .voice-opts{grid-template-columns:1fr}
-        .tts-result-head,.tts-result-body{padding:10px}
-        .stt-controls{grid-template-columns:1fr}
-        .stt-transcript{min-height:80px}
-        .foot{flex-direction.column;gap:10px;padding:12px}
+        .grid2{grid-template-columns:1fr}
+        .panel-body{padding:14px}
+        .btn-primary{width:100%}
+        .actions .btn-ghost{flex:1}
       }
     </style>
   </head>
@@ -152,65 +128,170 @@
         <a class="logo" href="/" aria-label="Nixx Store"><span class="logo-dot" aria-hidden="true"></span>speech<span>.nixx</span></a>
         <span class="lock">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m8.5 12 2.3 2.3L15.5 9.5"/></svg>
-          100% lokal
+          Online TTS
         </span>
       </div>
     </header>
 
     <main class="wrap">
-      <section class="tts-section" aria-label="Text-to-Speech">
-        <h2>Text-to-Speech</h2>
-        <div class="voice-opts">
-          <div class="voice-opt active" data-voice="id-ID">Indonesia</div>
-          <!-- voice lain bisa ditambah kalau browser support -->
-        </div>
-        <div class="tts-rate">
-          <label>Kecepatan</label>
-          <select id="rate">
-            <option value="0.5">Lambat (0.5x)</option>
-            <option value="1" selected>Normal (1x)</option>
-            <option value="1.5">Cepat (1.5x)</option>
-            <option value="2">Sangat Cepat (2x)</option>
-          </select>
-        </div>
-        <textarea id="tts-input" class="tts-input" placeholder="Masukkan teks di sini..."></textarea>
-        <button class="btn-tts" id="btn-tts" disabled>Text-to-Speech</button>
-        <div class="tts-status" id="tts-status">Masukkan teks untuk dimulai.</div>
+      <section class="hero">
+        <h1>Text-to-Speech <mark>&amp;</mark> Speech-to-Text</h1>
+        <p>Ubah teks jadi suara MP3, pilih bahasa/negara dan gaya suara, lalu unduh. Bisa juga ubah suara jadi teks.</p>
+      </section>
 
-        <div class="tts-result" aria-live="polite">
-          <div class="tts-result-head">
-            <strong>Hasil</strong>
-            <span class="tts-result-badge">Sukses</span>
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button class="tab active" id="tab-tts" role="tab" aria-selected="true" aria-controls="panel-tts">Text-to-Speech</button>
+        <button class="tab" id="tab-stt" role="tab" aria-selected="false" aria-controls="panel-stt">Speech-to-Text</button>
+      </div>
+
+      <section class="panel" id="panel-tts" role="tabpanel">
+        <div class="panel-head">
+          <strong>Buat Suara dari Teks</strong>
+          <span class="badge">MP3</span>
+        </div>
+        <div class="panel-body">
+          <div class="grid2">
+            <div class="field">
+              <label for="tts-lang">Bahasa / Negara</label>
+              <div class="select-wrap">
+                <select id="tts-lang">
+                  <option value="id" selected>Indonesia (id-ID)</option>
+                  <option value="jv">Jawa (jv)</option>
+                  <option value="su">Sunda (su)</option>
+                  <option value="en">English (US)</option>
+                  <option value="en-gb">English (UK)</option>
+                  <option value="en-au">English (Australia)</option>
+                  <option value="ja">Jepang (ja-JP)</option>
+                  <option value="ko">Korea (ko-KR)</option>
+                  <option value="zh-cn">Mandarin (zh-CN)</option>
+                  <option value="ar">Arab (ar)</option>
+                  <option value="fr">Prancis (fr)</option>
+                  <option value="de">Jerman (de)</option>
+                  <option value="es">Spanyol (es)</option>
+                  <option value="pt">Portugis (pt)</option>
+                  <option value="ru">Rusia (ru)</option>
+                  <option value="it">Italia (it)</option>
+                  <option value="nl">Belanda (nl)</option>
+                  <option value="tr">Turki (tr)</option>
+                  <option value="hi">India / Hindi (hi)</option>
+                  <option value="th">Thailand (th)</option>
+                  <option value="vi">Vietnam (vi)</option>
+                  <option value="ms">Melayu (ms)</option>
+                  <option value="fil">Filipina (fil)</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tts-style">Gaya suara / karakter</label>
+              <div class="select-wrap">
+                <select id="tts-style">
+                  <option value="normal" selected>Normal</option>
+                  <option value="slow">Lambat / Berat</option>
+                  <option value="fast">Cepat / Ceria</option>
+                  <option value="deep">Dalam / Narator</option>
+                  <option value="kid">Anak-anak / Imut</option>
+                  <option value="robot">Robot</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
           </div>
-          <div class="tts-result-body">
-            <audio class="tts-audio" controls preload="metadata"></audio>
-            <a class="tts-download" id="tts-download" href="#" download="nixx-speech.mp3" style="display:none;">Download MP3</a>
+
+          <div class="field">
+            <label for="tts-input">Teks</label>
+            <textarea id="tts-input" placeholder="Tulis teks di sini... contoh: Halo sayang, selamat datang di Nixx."></textarea>
+            <div class="meta-row">
+              <span id="tts-count">0 / 1200 karakter</span>
+              <span>Audio dibuat dari server TTS (MP3 asli)</span>
+            </div>
           </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="btn-tts" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M19 7a7 7 0 0 1 0 10"/></svg>
+              Buat &amp; Putar Suara
+            </button>
+            <button class="btn-ghost" id="btn-stop" type="button">Stop</button>
+          </div>
+
+          <p class="status" id="tts-status" aria-live="polite">Masukkan teks untuk dimulai.</p>
+
+          <div class="player">
+            <div class="player-top">
+              <strong>Hasil audio</strong>
+              <span id="tts-meta" style="font:600 12px/1.3 var(--font-mono);color:var(--muted)">Belum ada audio</span>
+            </div>
+            <audio id="tts-audio" controls preload="metadata"></audio>
+            <div class="download-row">
+              <a class="btn-primary" id="tts-download" href="#" download="nixx-speech.mp3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                Download MP3
+              </a>
+              <span style="font-size:12px;color:var(--muted)">Tombol muncul setelah suara berhasil dibuat.</span>
+            </div>
+          </div>
+
+          <p class="hint"><b>Catatan:</b> Suara TTS dibuat jadi file MP3 asli (bisa diputar dan diunduh). Gaya "karakter" dibuat dari pengaturan kecepatan/pitch playback. Untuk STT (suara ke teks), browser butuh izin mikrofon.</p>
         </div>
       </section>
 
-      <section class="stt-section" aria-label="Speech-to-Text">
-        <h2>Speech-to-Text</h2>
-        <p class="muted" style="margin:10px 0 15px; font-size:12px; color:var(--muted);">Bahasa: <strong>Indonesia (id-ID)</strong> — Akan mendenyut bahasa yang dipilih</p>
-        <div class="stt-status" id="stt-status" role="status">Klik Mulai untuk merekam</div>
-        <div class="stt-controls">
-          <button class="stt-btn" id="stt-start" aria-label="Mulai merekam">Mulai</button>
-          <button class="stt-btn" id="stt-stop" aria-label="Hentikan merekam" disabled>Hentikan</button>
+      <section class="panel hidden" id="panel-stt" role="tabpanel">
+        <div class="panel-head">
+          <strong>Ubah Suara jadi Teks</strong>
+          <span class="badge">MIC</span>
         </div>
-        <textarea id="stt-transcript" class="stt-transcript" placeholder="Transkrip akan muncul di sini..." disabled></textarea>
-        <div class="stt-actions">
-          <button class="stt-copy stt-copy-btn" id="stt-copy" disabled>Copy</button>
-          <button class="stt-save stt-save-btn" id="stt-save" disabled>Simpan .txt</button>
+        <div class="panel-body">
+          <div class="grid2">
+            <div class="field">
+              <label for="stt-lang">Bahasa input suara</label>
+              <div class="select-wrap">
+                <select id="stt-lang">
+                  <option value="id-ID" selected>Indonesia (id-ID)</option>
+                  <option value="en-US">English (US)</option>
+                  <option value="en-GB">English (UK)</option>
+                  <option value="ja-JP">Jepang (ja-JP)</option>
+                  <option value="ko-KR">Korea (ko-KR)</option>
+                  <option value="ar-SA">Arab (ar-SA)</option>
+                  <option value="ms-MY">Melayu (ms-MY)</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label>Status mikrofon</label>
+              <div style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;font:600 14px/1.3 var(--font-sans)">
+                <span class="mic-dot" id="mic-dot" aria-hidden="true"></span>
+                <span id="stt-state">Siap</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="stt-start" type="button">Mulai Rekam</button>
+            <button class="btn-ghost" id="stt-stop" type="button" disabled>Stop</button>
+            <button class="btn-ghost" id="stt-copy" type="button" disabled>Copy</button>
+            <button class="btn-ghost" id="stt-save" type="button" disabled>Simpan .txt</button>
+          </div>
+
+          <p class="status" id="stt-status" aria-live="polite">Klik Mulai Rekam, lalu izinkan mikrofon.</p>
+
+          <div class="field">
+            <label>Hasil transkrip</label>
+            <div id="stt-transcript" class="stt-box"></div>
+          </div>
+
+          <p class="hint"><b>Kalau error network/izin:</b> pakai Chrome/Edge, buka lewat <b>https://www.nixx.lol/speech</b>, lalu izinkan mikrofon. STT butuh koneksi internet dan izin mic.</p>
         </div>
       </section>
 
       <footer class="foot">
         <span>Dibuat oleh <a href="https://t.me/nixcooll" target="_blank" rel="noopener noreferrer">NixxYES</a></span>
-        <span>Semua diproses di browser — file nggak ke server</span>
+        <span>TTS: MP3 nyata | STT: browser mic</span>
       </footer>
     </main>
 
     <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai tool ini.</p></noscript>
-    <script defer src="/speech.js?v=20261206d"></script>
+    <script defer src="/speech.js?v=20261206e"></script>
   </body>
 </html>

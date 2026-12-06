@@ -1,6 +1,11 @@
 import { allowCors } from "../_lib/http.js";
 
-const MAX_CHARS = 300;
+const MAX_CHARS = 280;
+const ALLOWED = new Set([
+  "id","en","en-us","en-gb","en-au","ja","ko","zh-cn","zh-tw",
+  "ar","fr","de","es","pt","ru","it","nl","tr","hi","th","vi",
+  "ms","fil","jv","su","sv","pl","uk"
+]);
 
 function chunkText(text, maxLen) {
   const parts = [];
@@ -27,7 +32,8 @@ export default async function handler(req, res) {
   try {
     const url = new URL(req.url, "http://localhost");
     let text = url.searchParams.get("text") || "";
-    let lang = (url.searchParams.get("lang") || "id").toLowerCase().slice(0, 5);
+    let lang = (url.searchParams.get("lang") || "id").toLowerCase().trim();
+
     if (req.method === "POST") {
       const chunks = [];
       for await (const c of req) chunks.push(c);
@@ -36,7 +42,7 @@ export default async function handler(req, res) {
         try {
           const body = JSON.parse(raw);
           if (body.text) text = body.text;
-          if (body.lang) lang = String(body.lang).toLowerCase().slice(0, 5);
+          if (body.lang) lang = String(body.lang).toLowerCase().trim();
         } catch {}
       }
     }
@@ -47,10 +53,8 @@ export default async function handler(req, res) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       return res.end(JSON.stringify({ ok: false, message: "Teks kosong." }));
     }
-    if (text.length > 1200) text = text.slice(0, 1200);
-
-    // Only allow safe lang codes
-    if (!/^[a-z-]+$/.test(lang)) lang = "id";
+    if (text.length > 1500) text = text.slice(0, 1500);
+    if (!ALLOWED.has(lang)) lang = "id";
 
     const parts = chunkText(text, MAX_CHARS);
     const buffers = [];
@@ -62,12 +66,10 @@ export default async function handler(req, res) {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
           "Accept": "*/*",
-          "Referer": "https://translate.google.com/",
         },
       });
       if (!r.ok) {
-        const msg = await r.text().catch(() => "");
-        throw new Error(`TTS gagal (${r.status}). ${msg.slice(0, 120)}`);
+        throw new Error(`TTS gagal (${r.status}). Coba bahasa lain atau teks lebih pendek.`);
       }
       const ab = await r.arrayBuffer();
       buffers.push(Buffer.from(ab));
@@ -77,8 +79,8 @@ export default async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Content-Length", String(audio.length));
-    res.setHeader("Cache-Control", "public, max-age=3600");
-    res.setHeader("Content-Disposition", 'inline; filename="nixx-speech.mp3"');
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Disposition", `inline; filename="nixx-speech-${lang}.mp3"`);
     return res.end(audio);
   } catch (e) {
     console.error("tts:", e);
