@@ -1,6 +1,11 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/[...route].js": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
     {
       "source": "/raw/:id",

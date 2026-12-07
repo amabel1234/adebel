@@ -67,7 +67,7 @@ async function resolveTikTokViaTikwm(url) {
   const res = await fetchWithTimeout(
     "https://tikwm.com/api/?url=" + encodeURIComponent(url) + "&hd=1",
     { headers: { Accept: "application/json" } },
-    14000
+    7500
   );
   if (!res.ok) throw new Error("tikwm " + res.status);
   const body = await res.json();
@@ -99,7 +99,7 @@ async function resolveTikTokViaPage(url) {
   const res = await fetchWithTimeout(url, {
     headers: { "User-Agent": UA_DESKTOP, "Accept-Language": "en-US,en;q=0.9", Accept: "text/html,*/*" },
     redirect: "follow",
-  });
+  }, 7500);
   if (!res.ok) throw new Error("TikTok menolak permintaan (" + res.status + ").");
   const html = await res.text();
 
@@ -142,12 +142,14 @@ async function resolveTikTokViaPage(url) {
 }
 
 async function resolveTikTok(url) {
-  // tikwm memberi link yang langsung bisa diunduh tanpa cookie/referer.
-  try {
-    return await resolveTikTokViaTikwm(url);
-  } catch {
-    return await resolveTikTokViaPage(url);
-  }
+  // Jalankan dua cara sekaligus; pakai yang berhasil lebih dulu.
+  const [viaTikwm, viaPage] = await Promise.allSettled([
+    resolveTikTokViaTikwm(url),
+    resolveTikTokViaPage(url),
+  ]);
+  if (viaTikwm.status === "fulfilled") return viaTikwm.value;
+  if (viaPage.status === "fulfilled") return viaPage.value;
+  throw viaPage.reason || viaTikwm.reason || new Error("Gagal mengambil video TikTok.");
 }
 
 /* ---------------- YouTube ---------------- */
@@ -172,115 +174,116 @@ const PIPED_INSTANCES = [
   "https://pipedapi.adminforge.de",
 ];
 
-async function resolveYouTubeViaPiped(id) {
-  for (const base of PIPED_INSTANCES) {
-    try {
-      const r = await fetchWithTimeout(base + "/streams/" + id, { headers: { Accept: "application/json" } }, 9000);
-      if (!r.ok) continue;
-      const d = await r.json();
-      if (!d || d.error || !Array.isArray(d.videoStreams)) continue;
+async function resolveYouTubeViaPiped(base, id) {
+  try {
+    const r = await fetchWithTimeout(base + "/streams/" + id, { headers: { Accept: "application/json" } }, 7500);
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d || d.error || !Array.isArray(d.videoStreams)) return null;
 
-      const formats = [];
-      const muxed = d.videoStreams
-        .filter(
-          (v) =>
-            v &&
-            v.url &&
-            !v.videoOnly &&
-            /video\/(mp4|webm)/i.test(v.mimeType || "") &&
-            /^\d{3,4}p?$/i.test(String(v.quality || ""))
-        )
-        .sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
-      if (muxed.length) {
-        const best = muxed[0];
+    const formats = [];
+    const muxed = d.videoStreams
+      .filter(
+        (v) =>
+          v &&
+          v.url &&
+          !v.videoOnly &&
+          /video\/(mp4|webm)/i.test(v.mimeType || "") &&
+          /^\d{3,4}p?$/i.test(String(v.quality || ""))
+      )
+      .sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
+    if (muxed.length) {
+      const best = muxed[0];
+      formats.push({
+        label: "Video " + (best.quality || "") + " (MP4)",
+        url: best.url,
+        ext: "mp4",
+        quality: best.quality || "",
+        kind: "video",
+      });
+      const mid = muxed[Math.min(muxed.length - 1, 1)];
+      if (mid && mid.url !== best.url) {
         formats.push({
-          label: "Video " + (best.quality || "") + " (MP4)",
-          url: best.url,
+          label: "Video " + (mid.quality || "") + " (MP4)",
+          url: mid.url,
           ext: "mp4",
-          quality: best.quality || "",
+          quality: mid.quality || "",
           kind: "video",
         });
-        const mid = muxed[Math.min(muxed.length - 1, 1)];
-        if (mid && mid.url !== best.url) {
-          formats.push({
-            label: "Video " + (mid.quality || "") + " (MP4)",
-            url: mid.url,
-            ext: "mp4",
-            quality: mid.quality || "",
-            kind: "video",
-          });
-        }
       }
-      const audio = (d.audioStreams || [])
-        .filter((a) => a && a.url)
-        .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-      if (audio.length) {
-        formats.push({ label: "Audio saja (M4A)", url: audio[0].url, ext: "m4a", quality: "", kind: "audio" });
-      }
-      if (!formats.length) continue;
-
-      return {
-        platform: "youtube",
-        title: d.title || "YouTube video",
-        author: d.uploader || "",
-        thumbnail: d.thumbnailUrl || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-        duration: num(d.duration),
-        formats,
-      };
-    } catch {
-      /* try next instance */
     }
+    const audio = (d.audioStreams || [])
+      .filter((a) => a && a.url)
+      .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+    if (audio.length) {
+      formats.push({ label: "Audio saja (M4A)", url: audio[0].url, ext: "m4a", quality: "", kind: "audio" });
+    }
+    if (!formats.length) return null;
+
+    return {
+      platform: "youtube",
+      title: d.title || "YouTube video",
+      author: d.uploader || "",
+      thumbnail: d.thumbnailUrl || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      duration: num(d.duration),
+      formats,
+    };
+  } catch {
+    return null;
   }
-  return null;
 }
 
-async function resolveYouTubeViaInvidious(id) {
-  const instances = [
-    "https://inv.nadeko.net",
-    "https://invidious.nerdvpn.de",
-    "https://yewtu.be",
-    "https://invidious.jing.rocks",
-  ];
-  for (const base of instances) {
-    try {
-      const r = await fetchWithTimeout(base + "/api/v1/videos/" + id, { headers: { Accept: "application/json" } }, 9000);
-      if (!r.ok) continue;
-      const d = await r.json();
-      if (!d || !Array.isArray(d.formatStreams) || !d.formatStreams.length) continue;
+const INVIDIOUS_INSTANCES = [
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://yewtu.be",
+  "https://invidious.jing.rocks",
+];
 
-      const formats = [];
-      const best = d.formatStreams
-        .slice()
-        .sort((a, b) => (parseInt(b.resolution, 10) || 0) - (parseInt(a.resolution, 10) || 0))[0];
-      if (best && best.url) {
-        formats.push({ label: "Video " + (best.resolution || "") + " (MP4)", url: best.url, ext: "mp4", quality: best.resolution || "", kind: "video" });
-      }
-      if (!formats.length) continue;
+async function resolveYouTubeViaInvidious(base, id) {
+  try {
+    const r = await fetchWithTimeout(base + "/api/v1/videos/" + id, { headers: { Accept: "application/json" } }, 7500);
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.formatStreams) || !d.formatStreams.length) return null;
 
-      const thumb = Array.isArray(d.videoThumbnails) && d.videoThumbnails[0] ? d.videoThumbnails[0].url : "";
-      return {
-        platform: "youtube",
-        title: d.title || "YouTube video",
-        author: d.author || "",
-        thumbnail: thumb,
-        duration: num(d.lengthSeconds),
-        formats,
-      };
-    } catch {
-      /* try next */
+    const formats = [];
+    const best = d.formatStreams
+      .slice()
+      .sort((a, b) => (parseInt(b.resolution, 10) || 0) - (parseInt(a.resolution, 10) || 0))[0];
+    if (best && best.url) {
+      formats.push({ label: "Video " + (best.resolution || "") + " (MP4)", url: best.url, ext: "mp4", quality: best.resolution || "", kind: "video" });
     }
+    if (!formats.length) return null;
+
+    const thumb = Array.isArray(d.videoThumbnails) && d.videoThumbnails[0] ? d.videoThumbnails[0].url : "";
+    return {
+      platform: "youtube",
+      title: d.title || "YouTube video",
+      author: d.author || "",
+      thumbnail: thumb,
+      duration: num(d.lengthSeconds),
+      formats,
+    };
+  } catch {
+    return null;
   }
-  return null;
 }
 
 async function resolveYouTube(raw) {
   const id = youtubeId(raw);
   if (!id) throw new Error("Link YouTube tidak valid.");
 
-  const result = (await resolveYouTubeViaPiped(id)) || (await resolveYouTubeViaInvidious(id));
-  if (result) return result;
+  // Semua instance dicek paralel supaya tidak kena timeout Vercel.
+  const results = await Promise.allSettled([
+    ...PIPED_INSTANCES.map((b) => resolveYouTubeViaPiped(b, id)),
+    ...INVIDIOUS_INSTANCES.map((b) => resolveYouTubeViaInvidious(b, id)),
+  ]);
+  for (const r of results) {
+    if (r.status === "fulfilled" && r.value) return r.value;
+  }
 
-  throw new Error("YouTube sedang sulit diakses dari server. Coba lagi nanti, atau pakai link TikTok/Instagram.");
+  throw new Error("YouTube sedang sulit diakses dari server. Coba lagi nanti, atau pakai link TikTok.");
 }
 
 /* ---------------- Instagram / Facebook / Twitter (best effort) ---------------- */
@@ -323,21 +326,63 @@ async function resolveOpenGraph(url, platform) {
 
 /* ---------------- Instagram ---------------- */
 
-async function instagramCookies() {
+function instagramFromHtml(html) {
+  const videoUrl =
+    metaContent(html, "og:video:secure_url") ||
+    metaContent(html, "og:video:url") ||
+    metaContent(html, "og:video") ||
+    metaContent(html, "twitter:player:stream");
+  if (!videoUrl) return null;
+  return {
+    platform: "instagram",
+    title: metaContent(html, "og:title") || "Instagram video",
+    author: "",
+    thumbnail: metaContent(html, "og:image"),
+    duration: 0,
+    formats: [{ label: "Video (MP4)", url: videoUrl, ext: "mp4", quality: "", kind: "video" }],
+  };
+}
+
+function instagramFromJson(text) {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("{")) return null;
+  let d;
   try {
-    const res = await fetchWithTimeout("https://www.instagram.com/", {
-      headers: { "User-Agent": UA_DESKTOP, "Accept-Language": "en-US,en;q=0.9" },
-      redirect: "follow",
-    });
-    const raw = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
-    return raw.map((c) => c.split(";")[0]).join("; ");
+    d = JSON.parse(trimmed);
   } catch {
-    return "";
+    return null;
   }
+  const item =
+    pick(d, "items.0") ||
+    pick(d, "graphql.shortcode_media") ||
+    pick(d, "data.xdt_shortcode_media");
+  if (!item) return null;
+
+  const versions = Array.isArray(item.video_versions) ? item.video_versions : [];
+  const candidates = versions.length ? versions : item.video_url ? [{ url: item.video_url }] : [];
+  if (!candidates.length) return null;
+
+  const best = candidates
+    .slice()
+    .sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
+  if (!best || !best.url) return null;
+
+  return {
+    platform: "instagram",
+    title: (item.caption && item.caption.text) || "Instagram video",
+    author: item.user && item.user.username ? "@" + item.user.username : "",
+    thumbnail:
+      (item.image_versions2 &&
+        item.image_versions2.candidates &&
+        item.image_versions2.candidates[0] &&
+        item.image_versions2.candidates[0].url) ||
+      "",
+    duration: num(item.video_duration),
+    formats: [{ label: "Video (MP4)", url: best.url, ext: "mp4", quality: "", kind: "video" }],
+  };
 }
 
 async function resolveInstagram(raw) {
-  const cookie = await instagramCookies();
   const headers = {
     "User-Agent": UA_DESKTOP,
     "Accept-Language": "en-US,en;q=0.9",
@@ -345,71 +390,32 @@ async function resolveInstagram(raw) {
     Accept: "text/html,application/json;q=0.9,*/*;q=0.8",
     Referer: "https://www.instagram.com/",
   };
-  if (cookie) headers.Cookie = cookie;
 
-  // 1) Halaman publik -> og:video
-  try {
-    const res = await fetchWithTimeout(raw, { headers, redirect: "follow" }, 12000);
-    if (res.ok) {
-      const html = await res.text();
-      const videoUrl =
-        metaContent(html, "og:video:secure_url") ||
-        metaContent(html, "og:video:url") ||
-        metaContent(html, "og:video") ||
-        metaContent(html, "twitter:player:stream");
-      if (videoUrl) {
-        return {
-          platform: "instagram",
-          title: metaContent(html, "og:title") || "Instagram video",
-          author: "",
-          thumbnail: metaContent(html, "og:image"),
-          duration: 0,
-          formats: [{ label: "Video (MP4)", url: videoUrl, ext: "mp4", quality: "", kind: "video" }],
-        };
-      }
-    }
-  } catch {
-    /* lanjut cara kedua */
-  }
-
-  // 2) Endpoint JSON publik (kadang masih jalan tanpa login)
+  let jsonUrl = "";
   try {
     const u = new URL(raw);
-    const clean = u.origin + u.pathname.replace(/\/+$/, "") + "/?__a=1&__d=dis";
-    const res = await fetchWithTimeout(clean, { headers: { ...headers, Accept: "application/json" }, redirect: "follow" }, 12000);
-    if (res.ok) {
-      const text = await res.text();
-      if (text.trim().startsWith("{")) {
-        const d = JSON.parse(text);
-        const item =
-          pick(d, "items.0") ||
-          pick(d, "graphql.shortcode_media") ||
-          pick(d, "data.xdt_shortcode_media");
-        if (item) {
-          const versions = item.video_versions || [];
-          const candidates = versions.length
-            ? versions
-            : item.video_url
-              ? [{ url: item.video_url }]
-              : item.is_video && item.video_url
-                ? [{ url: item.video_url }]
-                : [];
-          if (candidates.length) {
-            const best = candidates.slice().sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
-            return {
-              platform: "instagram",
-              title: (item.caption && item.caption.text) || "Instagram video",
-              author: item.user && item.user.username ? "@" + item.user.username : "",
-              thumbnail: (item.image_versions2 && item.image_versions2.candidates && item.image_versions2.candidates[0] && item.image_versions2.candidates[0].url) || "",
-              duration: num(item.video_duration),
-              formats: [{ label: "Video (MP4)", url: best.url, ext: "mp4", quality: "", kind: "video" }],
-            };
-          }
-        }
-      }
-    }
+    jsonUrl = u.origin + u.pathname.replace(/\/+$/, "") + "/?__a=1&__d=dis";
   } catch {
-    /* gagal, lempar pesan manual */
+    jsonUrl = "";
+  }
+
+  // Dua percobaan jalan paralel biar tidak kena limit waktu server.
+  const [page, json] = await Promise.allSettled([
+    fetchWithTimeout(raw, { headers, redirect: "follow" }, 5000).then((r) => (r.ok ? r.text() : "")),
+    jsonUrl
+      ? fetchWithTimeout(jsonUrl, { headers: { ...headers, Accept: "application/json" }, redirect: "follow" }, 5000).then((r) =>
+          r.ok ? r.text() : ""
+        )
+      : Promise.resolve(""),
+  ]);
+
+  if (page.status === "fulfilled" && page.value) {
+    const found = instagramFromHtml(page.value);
+    if (found) return found;
+  }
+  if (json.status === "fulfilled" && json.value) {
+    const found = instagramFromJson(json.value);
+    if (found) return found;
   }
 
   const err = new Error(
