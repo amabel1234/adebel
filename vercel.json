@@ -35,6 +35,10 @@
       "destination": "/convert.html"
     },
     {
+      "source": "/downloader",
+      "destination": "/downloader.html"
+    },
+    {
       "source": "/speech",
       "destination": "/speech.html"
     }
