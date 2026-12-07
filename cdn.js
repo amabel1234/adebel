@@ -31,7 +31,6 @@
   var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
   var state = { prepared: null, previewUrl: "", busy: false, server: 1 };
-  function resetTurnstile(){}
 
   function setStatus(text, kind) {
     STATUS.textContent = text;
@@ -180,8 +179,8 @@
       DROP_TITLE.textContent = file.name || "Gambar siap";
       DROP_SUB.textContent = "Klik untuk ganti gambar.";
       DROP_META.textContent = prepared.blob.size < file.size
-        ? formatBytes(file.size) + " → " + formatBytes(prepared.blob.size) + " · " + prepared.ext.toUpperCase()
-        : formatBytes(prepared.blob.size) + " · " + prepared.ext.toUpperCase();
+        ? formatBytes(file.size) + " " + formatBytes(prepared.blob.size) + " " + prepared.ext.toUpperCase()
+        : formatBytes(prepared.blob.size) + " " + prepared.ext.toUpperCase();
 
       EXT_LABEL.textContent = "." + prepared.ext;
       NAME_FIELD.classList.add("show");
@@ -217,118 +216,6 @@
     else for (var k = 0; k < len; k += 1) bytes[k] = Math.floor(Math.random() * 256);
     for (var i = 0; i < len; i += 1) out += alphabet[bytes[i] % alphabet.length];
     return out;
-  }
-
-
-  var checkEl = document.getElementById('cdCheck');
-  var checkTitle = document.getElementById('cdCheckTitle');
-  var checkSub = document.getElementById('cdCheckSub');
-  var checkBar = document.getElementById('cdCheckBar');
-  var gateBusy = false;
-  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  async function runVerification() {
-    if (!checkEl) return;
-    checkEl.classList.add('show');
-    checkEl.classList.remove('ok');
-    checkEl.setAttribute('aria-hidden','false');
-    checkTitle.textContent = 'Memeriksa koneksi aman…';
-    checkSub.textContent = 'Sebentar ya, kami memastikan upload ini aman.';
-    checkBar.style.width = '0%';
-    var progress = 0;
-    var ticker = setInterval(function(){ progress = Math.min(0.9, progress + 0.07 + Math.random()*0.05); checkBar.style.width = Math.round(progress*100) + '%'; }, 130);
-    await delay(1800);
-    clearInterval(ticker);
-    checkBar.style.width = '100%';
-    await delay(220);
-    checkEl.classList.add('ok');
-    checkTitle.textContent = 'Terverifikasi';
-    checkSub.textContent = 'Melanjutkan upload…';
-    await delay(450);
-    checkEl.classList.remove('show');
-    checkEl.setAttribute('aria-hidden','true');
-  }
-  async function upload() {
-    if (state.busy || !state.prepared) return;
-    state.busy = true;
-    UPLOAD.disabled = true;
-    var oldLabel = UPLOAD.textContent;
-    UPLOAD.textContent = "Mengupload...";
-    setStatus("Mengunggah gambar...", "");
-
-    try {
-      var dataUrl = await fileToDataUrl(state.prepared.blob);
-      var typed = NAME_INPUT.value.trim();
-      var name = typed || shortSlug(state.server === 2 ? 5 : 7);
-      var days = Number(EXPIRY.value) || 0;
-
-      var response = await fetch("/api/image-upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "cf-turnstile-response": state.turnstileToken || "" },
-        body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days, turnstileToken: state.turnstileToken }),
-      });
-
-      var data = await response.json().catch(function () { return null; });
-      if (!response.ok || !data || !data.ok) {
-        throw new Error((data && data.message) || "Upload gagal. Coba lagi.");
-      }
-
-      RESULT.classList.add("show");
-      RESULT_LINK.value = data.url;
-      OPEN.href = data.url;
-      BADGE.textContent = days ? days + " hari" : "Permanen";
-
-      var until = "";
-      if (data.expiresAt) {
-        try {
-          until = new Date(data.expiresAt).toLocaleDateString("id-ID", {
-            day: "2-digit", month: "short", year: "numeric",
-          });
-        } catch (_) {}
-      }
-      setStatus(
-        until
-          ? "Link berhasil dibuat. Aktif sampai " + until + "."
-          : "Link berhasil dibuat. Salin dan pakai di mana saja.",
-        "ok"
-      );
-
-      if (window.innerWidth < 900) {
-        RESULT.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      RESULT_LINK.focus();
-      RESULT_LINK.select();
-      resetTurnstile();
-    } catch (error) {
-      setStatus(error.message || "Upload gagal. Coba lagi.", "err");
-      resetTurnstile();
-    } finally {
-      state.busy = false;
-      UPLOAD.disabled = !state.prepared;
-      UPLOAD.textContent = oldLabel;
-    }
-  }
-
-  function copyText(text, button) {
-    function fallback() {
-      try {
-        RESULT_LINK.removeAttribute("readonly");
-        RESULT_LINK.select();
-        document.execCommand("copy");
-        RESULT_LINK.setAttribute("readonly", "readonly");
-      } catch (_) {}
-    }
-    function flash() {
-      if (!button) return;
-      var old = button.textContent;
-      button.textContent = "Tersalin";
-      setTimeout(function () { button.textContent = old; }, 1400);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(flash, function () { fallback(); flash(); });
-    } else {
-      fallback();
-      flash();
-    }
   }
 
   function selectServer(id) {
@@ -401,18 +288,86 @@
   });
 
   UPLOAD.addEventListener("click", async function(){
-    if (state.busy || gateBusy) return;
-    gateBusy = true;
-    try { await runVerification(); } finally { gateBusy = false; }
-    if (!state.turnstileToken) {
-      var code = state.turnstileError ? ' ('+state.turnstileError+')' : '';
-      setStatus('Selesaikan verifikasi keamanan dulu'+code+'. Kalau widget error, refresh halaman.', 'err');
-      try { if (window.turnstile) window.turnstile.reset(); } catch(e) {}
-      return;
+    if (state.busy) return;
+    state.busy = true;
+    UPLOAD.disabled = true;
+    var oldLabel = UPLOAD.textContent;
+    UPLOAD.textContent = "Mengupload...";
+    setStatus("Mengunggah gambar...", "");
+
+    try {
+      var dataUrl = await fileToDataUrl(state.prepared.blob);
+      var typed = NAME_INPUT.value.trim();
+      var name = typed || shortSlug(state.server === 2 ? 5 : 7);
+      var days = Number(EXPIRY.value) || 0;
+
+      var response = await fetch("/api/image-upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: dataUrl, name: name, expiresInDays: days }),
+      });
+
+      var data = await response.json().catch(function () { return null; });
+      if (!response.ok || !data || !data.ok) {
+        throw new Error((data && data.message) || "Upload gagal. Coba lagi.");
+      }
+
+      RESULT.classList.add("show");
+      RESULT_LINK.value = data.url;
+      OPEN.href = data.url;
+      BADGE.textContent = days ? days + " hari" : "Permanen";
+
+      var until = "";
+      if (data.expiresAt) {
+        try {
+          until = new Date(data.expiresAt).toLocaleDateString("id-ID", {
+            day: "2-digit", month: "short", year: "numeric",
+          });
+        } catch (_) {}
+      }
+      setStatus(
+        until
+          ? "Link berhasil dibuat. Aktif sampai " + until + "."
+          : "Link berhasil dibuat. Salin dan pakai di mana saja.",
+        "ok"
+      );
+
+      if (window.innerWidth < 900) {
+        RESULT.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      RESULT_LINK.focus();
+      RESULT_LINK.select();
+    } catch (error) {
+      setStatus(error.message || "Upload gagal. Coba lagi.", "err");
+    } finally {
+      state.busy = false;
+      UPLOAD.disabled = !state.prepared;
+      UPLOAD.textContent = oldLabel;
     }
-    await upload();
-    resetTurnstile();
   });
+
+  function copyText(text, button) {
+    function fallback() {
+      try {
+        RESULT_LINK.removeAttribute("readonly");
+        RESULT_LINK.select();
+        document.execCommand("copy");
+        RESULT_LINK.setAttribute("readonly", "readonly");
+      } catch (_) {}
+    }
+    function flash() {
+      if (!button) return;
+      var old = button.textContent;
+      button.textContent = "Tersalin";
+      setTimeout(function () { button.textContent = old; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(flash, function () { fallback(); flash(); });
+    } else {
+      fallback();
+      flash();
+    }
+  }
 
   COPY.addEventListener("click", function () {
     if (RESULT_LINK.value) copyText(RESULT_LINK.value, COPY);
