@@ -90,6 +90,9 @@
       .ghost:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
       .hint{margin:0;padding:10px 12px;border:1.5px dashed var(--ink);background:var(--bg);font-size:12.5px;line-height:1.55;color:var(--soft)}
       .hint b{color:var(--ink)}
+      .prog{height:12px;border:var(--line);background:var(--bg);overflow:hidden}
+      .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .18s linear}
+      .dl-list.busy .dl{pointer-events:none;opacity:.55}
 
       .notice{margin:26px 0 0;padding:13px 16px;border:1.5px dashed var(--ink);background:var(--panel);font-size:13px;line-height:1.6;color:var(--soft)}
       .notice b{color:var(--ink)}
@@ -161,14 +164,15 @@
             </div>
           </div>
           <div class="dl-list" id="dlList"></div>
-          <p class="hint">Tips: kalau video <b>terbuka di tab baru</b> (bukan langsung tersimpan), tekan lama videonya lalu pilih <b>Download / Simpan video</b>. Di laptop, klik kanan → <b>Save video as…</b>.</p>
+          <div class="prog" id="dlProgWrap" hidden><i id="dlProg"></i></div>
+          <p class="hint">Tips: tombol unduh memproses file di browser dan langsung menyimpannya. Kalau file <b>terbuka di tab baru</b>, tekan lama videonya lalu pilih <b>Download / Simpan video</b>.</p>
           <div>
             <button type="button" class="ghost" id="dlAgain">Link lain</button>
           </div>
         </div>
       </section>
 
-      <p class="notice"><b>Catatan:</b> Gunakan hanya untuk konten yang kamu punya haknya atau untuk keperluan pribadi. TikTok paling stabil; YouTube kadang dibatasi server (coba lagi kalau gagal). Jangan pakai untuk menyebar ulang karya orang tanpa izin.</p>
+      <p class="notice"><b>Catatan:</b> Gunakan hanya untuk konten yang kamu punya haknya atau untuk keperluan pribadi. TikTok &amp; YouTube paling stabil. <b>Instagram membatasi akses dari server</b> — kalau gagal, tool akan menampilkan tombol untuk membuka postingannya, lalu simpan lewat aplikasi Instagram (⋯ → Simpan).</p>
 
       <footer class="foot">
         <span>Dibuat oleh <a href="https://t.me/nixcooll" target="_blank" rel="noopener noreferrer">NixxYES</a></span>
@@ -177,6 +181,6 @@
     </main>
 
     <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai downloader.</p></noscript>
-    <script defer src="/downloader.js?v=20261207a"></script>
+    <script defer src="/downloader.js?v=20261207c"></script>
   </body>
 </html>

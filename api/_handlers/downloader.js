@@ -321,6 +321,104 @@ async function resolveOpenGraph(url, platform) {
   };
 }
 
+/* ---------------- Instagram ---------------- */
+
+async function instagramCookies() {
+  try {
+    const res = await fetchWithTimeout("https://www.instagram.com/", {
+      headers: { "User-Agent": UA_DESKTOP, "Accept-Language": "en-US,en;q=0.9" },
+      redirect: "follow",
+    });
+    const raw = typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+    return raw.map((c) => c.split(";")[0]).join("; ");
+  } catch {
+    return "";
+  }
+}
+
+async function resolveInstagram(raw) {
+  const cookie = await instagramCookies();
+  const headers = {
+    "User-Agent": UA_DESKTOP,
+    "Accept-Language": "en-US,en;q=0.9",
+    "X-IG-App-ID": "936619743392459",
+    Accept: "text/html,application/json;q=0.9,*/*;q=0.8",
+    Referer: "https://www.instagram.com/",
+  };
+  if (cookie) headers.Cookie = cookie;
+
+  // 1) Halaman publik -> og:video
+  try {
+    const res = await fetchWithTimeout(raw, { headers, redirect: "follow" }, 12000);
+    if (res.ok) {
+      const html = await res.text();
+      const videoUrl =
+        metaContent(html, "og:video:secure_url") ||
+        metaContent(html, "og:video:url") ||
+        metaContent(html, "og:video") ||
+        metaContent(html, "twitter:player:stream");
+      if (videoUrl) {
+        return {
+          platform: "instagram",
+          title: metaContent(html, "og:title") || "Instagram video",
+          author: "",
+          thumbnail: metaContent(html, "og:image"),
+          duration: 0,
+          formats: [{ label: "Video (MP4)", url: videoUrl, ext: "mp4", quality: "", kind: "video" }],
+        };
+      }
+    }
+  } catch {
+    /* lanjut cara kedua */
+  }
+
+  // 2) Endpoint JSON publik (kadang masih jalan tanpa login)
+  try {
+    const u = new URL(raw);
+    const clean = u.origin + u.pathname.replace(/\/+$/, "") + "/?__a=1&__d=dis";
+    const res = await fetchWithTimeout(clean, { headers: { ...headers, Accept: "application/json" }, redirect: "follow" }, 12000);
+    if (res.ok) {
+      const text = await res.text();
+      if (text.trim().startsWith("{")) {
+        const d = JSON.parse(text);
+        const item =
+          pick(d, "items.0") ||
+          pick(d, "graphql.shortcode_media") ||
+          pick(d, "data.xdt_shortcode_media");
+        if (item) {
+          const versions = item.video_versions || [];
+          const candidates = versions.length
+            ? versions
+            : item.video_url
+              ? [{ url: item.video_url }]
+              : item.is_video && item.video_url
+                ? [{ url: item.video_url }]
+                : [];
+          if (candidates.length) {
+            const best = candidates.slice().sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
+            return {
+              platform: "instagram",
+              title: (item.caption && item.caption.text) || "Instagram video",
+              author: item.user && item.user.username ? "@" + item.user.username : "",
+              thumbnail: (item.image_versions2 && item.image_versions2.candidates && item.image_versions2.candidates[0] && item.image_versions2.candidates[0].url) || "",
+              duration: num(item.video_duration),
+              formats: [{ label: "Video (MP4)", url: best.url, ext: "mp4", quality: "", kind: "video" }],
+            };
+          }
+        }
+      }
+    }
+  } catch {
+    /* gagal, lempar pesan manual */
+  }
+
+  const err = new Error(
+    "Instagram membatasi akses dari server. Buka postingannya lewat tombol di bawah, lalu tekan ⋯ → Simpan (atau unduh lewat aplikasi Instagram)."
+  );
+  err.code = "NEEDS_MANUAL";
+  throw err;
+}
+
 /* ---------------- handler ---------------- */
 
 export default async function handler(req, res) {
@@ -361,11 +459,17 @@ export default async function handler(req, res) {
     let result;
     if (platform === "tiktok") result = await resolveTikTok(raw);
     else if (platform === "youtube") result = await resolveYouTube(raw);
+    else if (platform === "instagram") result = await resolveInstagram(raw);
     else result = await resolveOpenGraph(raw, platform);
 
     return json(res, 200, { ok: true, url: raw, ...result });
   } catch (e) {
     console.error("downloader:", platform, e && e.message);
-    return json(res, 502, { ok: false, platform, message: (e && e.message) || "Gagal mengambil video." });
+    return json(res, 502, {
+      ok: false,
+      platform,
+      code: (e && e.code) || "",
+      message: (e && e.message) || "Gagal mengambil video.",
+    });
   }
 }
