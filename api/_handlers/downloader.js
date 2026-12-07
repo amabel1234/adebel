@@ -50,6 +50,40 @@ function num(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** Resolve dengan hasil non-null pertama; sisanya diabaikan. */
+function firstNonNull(promises) {
+  return new Promise((resolve, reject) => {
+    let pending = promises.length;
+    let settled = false;
+    if (!pending) return reject(new Error("Tidak ada sumber."));
+    promises.forEach((p) => {
+      Promise.resolve(p).then(
+        (value) => {
+          if (settled) return;
+          if (value) {
+            settled = true;
+            resolve(value);
+            return;
+          }
+          pending -= 1;
+          if (pending === 0) {
+            settled = true;
+            reject(new Error("Semua sumber gagal."));
+          }
+        },
+        () => {
+          if (settled) return;
+          pending -= 1;
+          if (pending === 0) {
+            settled = true;
+            reject(new Error("Semua sumber gagal."));
+          }
+        }
+      );
+    });
+  });
+}
+
 /* ---------------- TikTok ---------------- */
 
 function parseJsonScript(html, id) {
@@ -275,15 +309,14 @@ async function resolveYouTube(raw) {
   if (!id) throw new Error("Link YouTube tidak valid.");
 
   // Semua instance dicek paralel supaya tidak kena timeout Vercel.
-  const results = await Promise.allSettled([
-    ...PIPED_INSTANCES.map((b) => resolveYouTubeViaPiped(b, id)),
-    ...INVIDIOUS_INSTANCES.map((b) => resolveYouTubeViaInvidious(b, id)),
-  ]);
-  for (const r of results) {
-    if (r.status === "fulfilled" && r.value) return r.value;
+  try {
+    return await firstNonNull([
+      ...PIPED_INSTANCES.map((b) => resolveYouTubeViaPiped(b, id)),
+      ...INVIDIOUS_INSTANCES.map((b) => resolveYouTubeViaInvidious(b, id)),
+    ]);
+  } catch {
+    throw new Error("YouTube sedang sulit diakses dari server. Coba lagi nanti, atau pakai link TikTok.");
   }
-
-  throw new Error("YouTube sedang sulit diakses dari server. Coba lagi nanti, atau pakai link TikTok.");
 }
 
 /* ---------------- Instagram / Facebook / Twitter (best effort) ---------------- */
@@ -439,15 +472,27 @@ export default async function handler(req, res) {
     const u = new URL(req.url, "http://localhost");
     raw = String(u.searchParams.get("url") || "").trim();
   } else {
-    const chunks = [];
-    for await (const c of req) chunks.push(c);
-    const bodyText = Buffer.concat(chunks).toString("utf8");
-    try {
-      const parsed = JSON.parse(bodyText || "{}");
-      raw = String(parsed.url || "").trim();
-    } catch {
-      raw = "";
+    let parsed = null;
+    if (req.body && typeof req.body === "object") {
+      parsed = req.body;
+    } else if (typeof req.body === "string") {
+      try {
+        parsed = JSON.parse(req.body || "{}");
+      } catch {
+        parsed = null;
+      }
     }
+    if (!parsed) {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const bodyText = Buffer.concat(chunks).toString("utf8");
+      try {
+        parsed = JSON.parse(bodyText || "{}");
+      } catch {
+        parsed = null;
+      }
+    }
+    raw = String((parsed && parsed.url) || "").trim();
   }
 
   if (!raw) return json(res, 400, { ok: false, message: "Masukkan link video dulu." });
@@ -471,7 +516,8 @@ export default async function handler(req, res) {
     return json(res, 200, { ok: true, url: raw, ...result });
   } catch (e) {
     console.error("downloader:", platform, e && e.message);
-    return json(res, 502, {
+    // Balas 200 + ok:false supaya pesan tidak diganti halaman error gateway.
+    return json(res, 200, {
       ok: false,
       platform,
       code: (e && e.code) || "",
