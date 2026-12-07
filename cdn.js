@@ -30,14 +30,8 @@
 
   var ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
-  var state = { prepared: null, previewUrl: "", busy: false, server: 1, turnstileToken: "" };
-  state.turnstileError = "";
-  window.onNixxTurnstile = function(token){ state.turnstileToken = String(token || ""); window.__nixxTurnstileToken = state.turnstileToken; state.turnstileError = ""; console.log('Turnstile token OK'); };
-  window.onNixxTurnstileExpired = function(){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; state.turnstileError = "expired"; };
-  window.onNixxTurnstileError = function(code){ state.turnstileToken = ""; window.__nixxTurnstileToken = ""; state.turnstileError = String(code||'error'); console.error('Turnstile error:', code); var s=document.getElementById('cdStatus'); if(s){ s.textContent='Verifikasi keamanan gagal ('+state.turnstileError+'). Coba refresh.'; s.className='status err'; } };
-  // pick up token if callback fired before this script loaded
-  if (window.__nixxTurnstileToken) state.turnstileToken = String(window.__nixxTurnstileToken);
-  function resetTurnstile(){ state.turnstileToken = ""; try { if (window.turnstile) window.turnstile.reset(); } catch(e) {} }
+  var state = { prepared: null, previewUrl: "", busy: false, server: 1 };
+  function resetTurnstile(){}
 
   function setStatus(text, kind) {
     STATUS.textContent = text;

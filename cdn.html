@@ -352,7 +352,6 @@
             </span>
           </label>
 
-          <div class="cf-turnstile" id="cdTurnstile" data-sitekey="0x4AAAAAAGi_aaGo42z1bOCM" data-theme="light" data-action="upload" data-appearance="interaction-only" data-callback="onNixxTurnstile" data-expired-callback="onNixxTurnstileExpired" data-error-callback="onNixxTurnstileError"></div>
           <button type="button" class="upload" id="cdUpload" disabled>Upload &amp; dapatkan link</button>
           <p class="status" id="cdStatus" aria-live="polite">Pilih gambar dulu untuk mulai.</p>
         </div>
@@ -385,19 +384,6 @@
     </main>
 
     <noscript><p style="text-align:center;padding:20px">Aktifkan JavaScript untuk memakai uploader.</p></noscript>
-    <div class="check" id="cdCheck" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Verifikasi keamanan">
-      <div class="check-card">
-        <div class="check-ico" aria-hidden="true">
-          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
-          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7" /></svg>
-        </div>
-        <strong id="cdCheckTitle">Memeriksa koneksi aman…</strong>
-        <p id="cdCheckSub">Sebentar ya, kami memastikan upload ini aman.</p>
-        <div class="check-bar" aria-hidden="true"><i id="cdCheckBar"></i></div>
-      </div>
-    </div>
-    <script>window.onNixxTurnstile=function(t){window.__nixxTurnstileToken=t||""};window.onNixxTurnstileExpired=function(){window.__nixxTurnstileToken=""};window.onNixxTurnstileError=function(){window.__nixxTurnstileToken=""};</script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script defer src="/cdn.js?v=20261206g"></script>
   </body>
 </html>
